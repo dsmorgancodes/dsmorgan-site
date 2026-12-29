@@ -1,0 +1,6 @@
+# Written by tools/cv/build.py; checked by tests/test_cv_page.py.
+# sources: the fingerprint of the files the PDF was built from.
+# pdf: the SHA-256 of the PDF itself.
+sources e4d7bf26467f942c678dc26e643a4b671b558f97e182ea6ffca4da3ddd78046a  app/content/cv.toml tools/cv/cv.tex.jinja tools/cv/build.py
+pdf 31e2b256a12d2545a7ca4ecb6bab366bb72aed67646ccb43e28882675114cedd  drew-schaffner-cv.pdf
+pages 2

@@ -1,0 +1,131 @@
+# Drew Schaffner's CV: the one source for the /cv page, the site footer and
+# the PDF. Edit it here, then rebuild the PDF:
+#     uv run python tools/cv/build.py
+# (tools/cv/README.md explains the rest). Dates are "YYYY-MM" or "YYYY"; an
+# empty end means "present". Write plain text: no HTML, no LaTeX.
+#
+# Roles at the same employer sit next to each other, newest first: the page
+# groups them under one employer heading, and the PDF repeats the employer on
+# each role so applicant tracking systems read every role whole.
+
+name = "Drew Schaffner"
+headline = "Software and data engineer in mortgage lending"
+location = "Peoria, Illinois"
+availability = "open to remote or Midwest roles, and to travel"
+email = "drew@dsmorgan.com"
+website = "https://dsmorgan.com"
+linkedin = "https://www.linkedin.com/in/drew-schaffner-00990b224/"
+github = "https://github.com/dsmorgancodes"
+
+summary = """\
+Since 2021 I have built a mortgage lender's data systems and software: its \
+PostgreSQL database, a Flask API for its partners, the backend of its move \
+from .NET to Flask and HTMX, and an MCP server that gives AI agents loan \
+conditions but no borrower data. For clients of my own company, I move \
+mortgage brokerages onto LendingPad and financial firms onto new CRMs. Python \
+and SQL every day; M.S.\u00A0in Mathematics."""
+
+[[experience]]
+start = "2024-06"
+end = ""
+title = "Data and Systems Analyst"
+organization = "Home Mortgage Specialists, Inc."
+place = "Peoria, Illinois"
+bullets = [
+  "Built an MCP server that lets AI agents work with loan data without ever seeing borrower information. An agent can ask which conditions are still open on a file and gets back only condition IDs and definitions, which are stored apart from private data.",
+  "Added a small scikit-learn neural network to the MCP server that picks a loan's likely conditions, but only from the batches its loan program allows: an FHA loan can never be given a conventional condition, so every answer can be checked against the rules.",
+  "Built all of the backend and data systems, and some key screens including the pipeline app loan officers use, in the team migration of the company's client management system from .NET to Flask and HTMX on Google Cloud Run.",
+  "Designed and run the company's PostgreSQL database, including its backups, access control and security.",
+  "Built a Flask API, served behind Cloudflare, that partners use to load loan data into the company's database, with token authentication, rate limiting and an IP allowlist.",
+  "Set up CI/CD for every service the company runs itself, including the client management system, email and Vaultwarden.",
+  "Built dashboards for leadership in Metabase, and am moving them to Apache Superset.",
+  "Wrote a Python tool that turns MISMO 3.4 loan files into reports for the Illinois Anti-Predatory Lending Database (APLD).",
+  "Connected the Dropbox API so borrowers can send documents securely.",
+  "Wrote a rate quote tool in Google Sheets with Apps Script that compares several quotes side by side.",
+]
+
+[[experience]]
+start = "2021-08"
+end = "2024-06"
+title = "Associate Data Analyst"
+organization = "Home Mortgage Specialists, Inc."
+place = "Peoria, Illinois"
+bullets = [
+  "Ran loan-level analysis for leadership.",
+  "Wrote a regression model that predicts when past clients are likely to refinance, and gave loan officers lists of likely refinance candidates, based on their estimated equity, rate and term.",
+  "Built the API that moved loan data off Calyx Point, which ran on a local Windows server nearly ten years old.",
+]
+
+[[experience]]
+start = "2023-01"
+end = ""
+title = "Owner and Forward Deployed Engineer"
+organization = "NerdyPros"
+legal_name = "Design Studio Morgan, LLC"
+place = "Peoria, Illinois"
+bullets = [
+  "Moved mortgage brokerages onto LendingPad from four loan systems (Calyx Point, Arive, BytePro and Encompass): set it up for each brokerage, translated their CSV exports into MISMO 3.4 URLA XML files that Fannie Mae and Freddie Mac systems accept, and loaded them in, keeping nearly 100% of the data that could be exported and read.",
+  "Migrated client data for mortgage brokerages, credit unions and financial planners between CRMs, including Redtail, HubSpot, Salesforce, Wealthbox and Shape.",
+  "Audited file access in LendingPad, Dropbox and Box for mortgage brokers, to see who opened which files and whether any client data had left the company, and turned on the logging that makes that check possible.",
+  "Rebuilt CoreGroup (coregroup.app), a client's React and TypeScript networking app for professionals, and maintain it under an upkeep agreement for its 200+ monthly active users. Added group admins, magic-link sign-in, and Stripe billing with a database constraint that prevents double charges.",
+  "Built CI/CD pipelines that deploy on merge to main, with unit tests and security checks on signed-in pages.",
+  "Built client databases on Google Cloud and AWS, and websites and business apps for small businesses.",
+  "Set up TP-Link Omada office networks and IoT devices for small businesses.",
+]
+
+[[projects]]
+name = "tabmux"
+url = "https://tabmux.sh"
+text = "A Mac menu bar app in Swift that replaces Command-Tab with numbered window slots and even splits. A 14-day trial, then a one-time payment through Stripe; updates through Sparkle; site on Cloudflare."
+
+[[skills]]
+label = "Programming"
+value = "Python, SQL, TypeScript, JavaScript, Swift"
+
+[[skills]]
+label = "Web and APIs"
+value = "Flask, HTMX, React, Stripe, Dropbox API, Google Apps Script, Postman"
+
+[[skills]]
+label = "Databases"
+value = "PostgreSQL (Neon), MySQL (PlanetScale), DuckDB"
+
+[[skills]]
+label = "Data and analysis"
+value = "pandas, scikit-learn, statsmodels, regression, neural networks, Metabase, Apache Superset"
+
+[[skills]]
+label = "Cloud and CI/CD"
+value = "Google Cloud (Cloud Run), AWS, Cloudflare (Turnstile), Docker, GitHub Actions"
+
+[[skills]]
+label = "AI tools"
+value = "MCP servers, Claude, Claude Code"
+
+[[skills]]
+label = "Mortgage systems"
+value = "Encompass, LendingPad, Arive, MeridianLink, Calyx Point, BytePro, MISMO 3.4"
+
+[[skills]]
+label = "CRMs"
+value = "Redtail, HubSpot, Salesforce, Wealthbox, Shape"
+
+[[education]]
+start = "2024"
+end = "2026-09"
+degree = "M.S. Mathematics"
+institution = "Northwest Missouri State University"
+note = "GPA 4.00"
+
+[[education]]
+start = "2017"
+end = "2021-05"
+degree = "B.S. Mathematics"
+institution = "Olivet Nazarene University"
+note = "GPA 3.74, magna cum laude"
+
+[[volunteer]]
+start = "2021-08"
+end = ""
+title = "Data analyst and subject matter expert"
+organization = "Illinois Mortgage Professionals Association"

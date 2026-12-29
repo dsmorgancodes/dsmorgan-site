@@ -1,54 +1,177 @@
 {% extends "base.html" %}
+{#- Line icons for the "How it works" diagrams: 24-unit squares, drawn in
+    the text colour. #}
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+{%- if name == "ask" %}<path d="M4 5h16v11H10l-5 4v-4H4z"/>
+{%- elif name == "shield" %}<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>
+{%- elif name == "list" %}<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.5M4.5 12h.5M4.5 17h.5"/>
+{%- elif name == "lock" %}<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+{%- elif name == "old" %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 13h4M7 16h7"/>
+{%- elif name == "database" %}<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>
+{%- elif name == "people" %}<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.3c2.6.5 4.5 2.8 4.5 5.7"/>
+{%- elif name == "keys" %}<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.5M10 10h.5M14 10h.5M18 10h.5M7 14h10"/>
+{%- elif name == "split" %}<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>
+{%- elif name == "key" %}<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>
+{%- elif name == "swift" %}<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>
+{%- elif name == "files" %}<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>
+{%- elif name == "check" %}<path d="M4 12l5 5L20 6"/>
+{%- elif name == "into" %}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 12h8M13 9l3 3-3 3"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{#- A case study's "How it works": a button, and a pop-up with three steps
+    and one line underneath. Uses the browser's popover, so it needs no
+    script: Escape or a click outside closes it. #}
+{% macro how(id, title, steps, note, note_icon="lock") -%}
+      <button class="how" type="button" popovertarget="how-{{ id }}">How it works<span aria-hidden="true">+</span></button>
+      <div class="how-pop" id="how-{{ id }}" popover role="dialog" aria-labelledby="how-{{ id }}-title">
+        <div class="how-head">
+          <div>
+            <p class="how-eyebrow">How it works</p>
+            <h4 id="how-{{ id }}-title">{{ title }}</h4>
+          </div>
+          <button class="how-close" type="button" popovertarget="how-{{ id }}" popovertargetaction="hide" aria-label="Close">×</button>
+        </div>
+        <ol class="flow">
+          {%- for step in steps %}
+          <li{% if step.hot %} class="hot"{% endif %}><span class="flow-icon">{{ icon(step.icon) }}</span><b>{{ step.name }}</b><span class="flow-text">{{ step.text }}</span></li>
+          {%- endfor %}
+        </ol>
+        <p class="flow-note"><span class="flow-note-icon">{{ icon(note_icon) }}</span><span>{{ note }}</span></p>
+      </div>
+{%- endmacro %}
+
+{%- macro tags(items) -%}
+<dd class="stack">{% for item in items %}<span class="tag">{{ item }}</span>{% if not loop.last %}<span class="sep"> · </span>{% endif %}{% endfor %}</dd>
+{%- endmacro %}
+
 {% block content %}
-  <section class="title-page" aria-labelledby="page-heading">
-    <h1 id="page-heading">Drew M. Schaffner</h1>
-    <p class="research-focus">Mathematics &amp; Data Science</p>
-    <p class="introduction">My work brings together mathematics, data analysis, and
-      practical systems. Here you can explore my areas of study, papers, and
-      projects, or get in touch about research and professional collaboration.</p>
-    <p class="toolbar">
-      <a class="button" href="{{ url_for('pages.work') }}">Explore selected work</a>
-      <a href="{{ url_for('pages.contact') }}">Get in touch</a>
+  <section class="hero" aria-labelledby="page-heading">
+    <h1 id="page-heading">{{ cv.name }}</h1>
+    {#- Northwest's own horizontal logo (nwmissouri.edu, logos page), then the degree. #}
+    <p class="role"><img class="nw-logo" src="{{ url_for('static', filename='brand/northwest-horizontal.png') }}" alt="Northwest Missouri State University" width="108" height="34"><span>Master’s in mathematics, 4.00 GPA</span></p>
+    <p class="what">I build software, data pipelines and integrations for mortgage lenders, credit unions and local businesses, and fit them into the tools their staff already use.</p>
+    <p class="seek"><b>Open to</b> forward deployed engineering, full stack and data science roles, remote or in the Midwest.</p>
+    <p class="links">
+      <a href="mailto:{{ cv.email }}">{{ cv.email }}</a>
+      <a href="{{ cv.github }}">GitHub</a>
+      <a href="{{ cv.linkedin }}">LinkedIn</a>
     </p>
   </section>
 
-  <section class="workspace-section" aria-labelledby="education-heading">
-    <h2 id="education-heading" class="workspace-label">Education</h2>
-    <div class="education-panel">
-      <div class="degree-grid">
-        <article class="degree" aria-labelledby="masters-heading">
-          <h3 id="masters-heading">Master of Science</h3>
-          <p class="degree-subject">Mathematics</p>
-          <p class="degree-institution">Northwest Missouri State University</p>
-        </article>
-        <article class="degree" aria-labelledby="bachelors-heading">
-          <h3 id="bachelors-heading">Bachelor of Science</h3>
-          <p class="degree-subject">Mathematics</p>
-          <p class="degree-institution">Olivet Nazarene University</p>
-        </article>
-      </div>
-      <p class="education-action"><a href="{{ url_for('pages.cv') }}">View experience &amp; request full CV <span aria-hidden="true">&rarr;</span></a></p>
-    </div>
+  <section class="sec building" id="building" aria-labelledby="building-heading">
+    <h2 id="building-heading">Currently building</h2>
+
+    {#- Dressed as nerdypros.com: its charcoal, its mark and wordmark, its orange.
+        The tagline types itself out once, then the cursor blinks. #}
+    <a class="consultancy" href="https://nerdypros.com">
+      <span class="consultancy-text">
+        <span class="consultancy-name"><svg class="np-mark" viewBox="0 0 435 760" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="349" y="0" width="86" height="760"/><rect x="0" y="332" width="360" height="95"/></g><g stroke="currentColor" fill="none"><path d="M124 110 360 346" stroke-width="88"/><path d="M115 656 360 411" stroke-width="92"/></g></svg>NerdyPros</span>
+        <span class="consultancy-what"><span class="typed">Forward deployed engineering services</span></span>
+      </span>
+      <span class="banner-go">nerdypros.com <span class="banner-go-arrow" aria-hidden="true">→</span></span>
+    </a>
+
+    {#- Dressed as tabmux.sh: its red tile logo, lowercase wordmark and red button.
+        On hover the logo splits into four windows, as it does on tabmux.sh. #}
+    <a class="product" href="https://tabmux.sh">
+      <span class="consultancy-text">
+        <span class="product-name"><span class="tm-tile" aria-hidden="true"><svg class="tm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M20 14v35M12 26h16q7 0 7 7v16M35 33q0-7 7-7h1q7 0 7 7v16"/></svg><i></i><i></i><i></i><i></i></span>tabmux</span>
+        <span class="product-what">A Mac app I built: numbered windows and even splits</span>
+      </span>
+      <span class="banner-go">tabmux.sh <span class="banner-go-arrow" aria-hidden="true">→</span></span>
+    </a>
+
+    {#- Dressed as coregroup.app: its mark, cream, navy and hunter green. On
+        hover the mark tips. #}
+    <a class="product cg" href="https://coregroup.app">
+      <span class="consultancy-text">
+        <span class="product-name cg-name"><img class="cg-mark" src="{{ url_for('static', filename='brand/coregroup-mark.png') }}" alt="" width="30" height="30">CoreGroup</span>
+        <span class="product-what">A networking app for professionals, built in TypeScript</span>
+      </span>
+      <span class="banner-go">coregroup.app <span class="banner-go-arrow" aria-hidden="true">→</span></span>
+    </a>
   </section>
 
-  <section class="workspace-section" aria-labelledby="explore-heading">
-    <h2 id="explore-heading" class="workspace-label">Explore</h2>
-    <div class="workbench-grid">
-      <article class="workbench-panel" aria-labelledby="studies-heading">
-        <h3 id="studies-heading">Studies</h3>
-        <p>Mathematical interests and areas of study.</p>
-        <a href="{{ url_for('pages.studies') }}">Explore studies <span aria-hidden="true">&rarr;</span></a>
-      </article>
-      <article class="workbench-panel" aria-labelledby="work-heading">
-        <h3 id="work-heading">Selected Work</h3>
-        <p>Papers, coursework, and practical projects.</p>
-        <a href="{{ url_for('pages.work') }}">Browse work <span aria-hidden="true">&rarr;</span></a>
-      </article>
-      <article class="workbench-panel collaboration-panel" aria-labelledby="collaboration-heading">
-        <h3 id="collaboration-heading">Collaboration</h3>
-        <p>Research questions or a professional inquiry?</p>
-        <a href="{{ url_for('pages.contact') }}">Get in touch <span aria-hidden="true">&rarr;</span></a>
-      </article>
-    </div>
+  <section class="sec" id="work" aria-labelledby="work-heading">
+    <h2 id="work-heading">Selected work</h2>
+
+    <article class="case item" id="w-conditions" data-key-item>
+      <p class="where">Home Mortgage Specialists</p>
+      <h3>Loan conditions for AI agents, without the borrower</h3>
+      <dl>
+        <dt>Problem</dt><dd>We wanted AI agents to help with loan conditions, but they must never see who a borrower is.</dd>
+        <dt>Built</dt><dd>An MCP server the agents ask about a file. A small neural network picks the loan’s conditions, only from the batches its loan program allows.</dd>
+        <dt class="result">Result</dt><dd class="result">Agents can answer “what’s left on this file?”, every answer can be checked against the rules, and no borrower detail ever reaches them.</dd>
+        <dt>Stack</dt>{{ tags(["Python", "MCP", "PostgreSQL"]) }}
+      </dl>
+      {{ how("conditions", "Loan conditions for AI agents, without the borrower", [
+        {"icon": "ask", "name": "The agent asks", "text": "“What conditions are left on file 1042?” It knows the file only by its ID."},
+        {"icon": "shield", "name": "The server decides", "text": "A small neural network picks likely conditions, but only from the batches the loan’s program allows. An FHA loan never gets a conventional one.", "hot": true},
+        {"icon": "list", "name": "The agent gets IDs", "text": "Condition IDs and their definitions. No names, no Social Security numbers, no addresses."},
+      ], "Borrower records stay inside our own systems, stored apart from the conditions, so even a malicious request has no customer data to reach.") }}
+    </article>
+
+    <article class="case item" id="w-rebuild" data-key-item>
+      <p class="where">Home Mortgage Specialists</p>
+      <h3>Migrating from .NET to Flask/HTMX</h3>
+      <dl>
+        <dt>Problem</dt><dd>The company’s client management system, used by loan officers, realtors and borrowers, ran on an aging .NET application.</dd>
+        <dt>Built</dt><dd>A team migration to Flask and HTMX on Cloud Run. I built all of the backend and data systems, and the pipeline app loan officers use.</dd>
+        <dt class="result">Result</dt><dd class="result">The system now runs on Flask and HTMX over one PostgreSQL database, which leadership’s dashboards also read from.</dd>
+        <dt>Stack</dt>{{ tags(["Flask", "HTMX", "PostgreSQL", "Cloud Run", "Metabase"]) }}
+      </dl>
+      {{ how("rebuild", "Migrating from .NET to Flask/HTMX", [
+        {"icon": "old", "name": "Before", "text": "The client management system, on an aging .NET application."},
+        {"icon": "database", "name": "Migrated", "text": "Rewritten in Flask and HTMX on Cloud Run, over one PostgreSQL database with backups, access control and security.", "hot": true},
+        {"icon": "people", "name": "Same users, new stack", "text": "Loan officers, realtors and borrowers keep working in it, and leadership’s dashboards in Metabase read the same data."},
+      ], "A team build: I took all of the backend and data systems, and some of the key screens.", "people") }}
+    </article>
+
+    <article class="case item" id="w-tabmux" data-key-item>
+      <p class="where">tabmux.sh</p>
+      <h3>tabmux: numbered windows and even splits for the Mac</h3>
+      <dl>
+        <dt>Problem</dt><dd>Command-Tab shows Mac windows in an order that feels random, and a Mac can’t split the screen evenly from the keyboard.</dd>
+        <dt>Built</dt><dd>A menu bar app in Swift that numbers every window and splits the screen evenly, unlocked by a one-time Stripe payment.</dd>
+        <dt class="result">Result</dt><dd class="result">Released at tabmux.sh, with a free trial and updates that install themselves.</dd>
+        <dt>Stack</dt>{{ tags(["Swift", "Stripe", "Sparkle", "Cloudflare"]) }}
+      </dl>
+      {{ how("tabmux", "tabmux: numbered windows and even splits for the Mac", [
+        {"icon": "keys", "name": "Press ⌘ 1 to 9", "text": "Every window gets a number. A quick ⌘ Tab flips between the last two."},
+        {"icon": "split", "name": "Split evenly", "text": "⇧ ⌘ 2, 3 or 4 shares the screen between that many windows, and layouts keep it tiled as windows open and close.", "hot": true},
+        {"icon": "key", "name": "Unlock with Stripe", "text": "A 14-day trial, then one payment through Stripe unlocks it for good."},
+      ], "A small Swift menu bar app that moves other apps’ windows through the Mac’s accessibility features.", "swift") }}
+    </article>
+
+    <article class="case item" id="w-migrations" data-key-item>
+      <p class="where">NerdyPros</p>
+      <h3>Moving lenders from one loan system to another</h3>
+      <dl>
+        <dt>Problem</dt><dd>Encompass, Calyx Point and BytePro each store a loan their own way, and LendingPad and Arive store it differently again. A lender switching systems needs every field to land in the right place.</dd>
+        <dt>Built</dt><dd>I set up LendingPad for each brokerage, translate the old system’s CSV export into MISMO 3.4 URLA files that Fannie Mae and Freddie Mac systems accept, load them in, and train the team. I move clients between CRMs the same way.</dd>
+        <dt class="result">Result</dt><dd class="result">Brokers moved off four different loan systems, keeping <strong class="figure">nearly 100%</strong> of the data that could be exported and read. Some old data can’t be exported or read at all.</dd>
+        <dt>Stack</dt>{{ tags(["Python", "SQL", "MISMO 3.4 XML", "LendingPad"]) }}
+      </dl>
+      {{ how("migrations", "Moving lenders from one loan system to another", [
+        {"icon": "files", "name": "Out of the old system", "text": "Every loan exported from Calyx Point, Arive, BytePro or Encompass as CSV."},
+        {"icon": "check", "name": "Translate to MISMO 3.4", "text": "Following the MISMO 3.4 guidelines, each loan becomes a 3.4 URLA XML file that Fannie Mae and Freddie Mac systems accept. I check every field mapping by hand.", "hot": true},
+        {"icon": "into", "name": "Into LendingPad", "text": "Set up for the brokerage, every loan loaded, and the loan team trained on it."},
+      ], "The same work moves clients between CRMs, such as Redtail, HubSpot, Salesforce, Wealthbox and Shape, and ports all kinds of other data.", "list") }}
+    </article>
   </section>
+
+  <section class="sec" id="also" aria-labelledby="also-heading">
+    <h2 id="also-heading">Also</h2>
+    <ul class="also">
+      <li class="item" id="a-api" data-key-item><b>An API for our partners’ data</b><span class="stack">Flask · Cloudflare</span>
+        <p>Partners load loan data into our database through a Flask API behind Cloudflare, with token authentication, rate limiting and an IP allowlist.</p></li>
+      <li class="item" id="a-audits" data-key-item><b>Who opened which file</b><span class="stack">LendingPad · Dropbox · Box</span>
+        <p>Audited file access for mortgage brokers to see whether any client data had left the company, and turned on the logging that makes the check possible.</p></li>
+      <li class="item" id="a-coregroup" data-key-item><b>Finishing a client’s half-built app</b><span class="stack">TypeScript · Stripe</span>
+        <p>Rebuilt CoreGroup’s networking app: group admins, magic-link sign-in, and Stripe billing with a database constraint that makes a double charge impossible.</p></li>
+    </ul>
+  </section>
+
 {% endblock %}

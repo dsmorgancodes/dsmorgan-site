@@ -1,0 +1,37 @@
+/*
+  Small shared furniture for dsmorgan.com and maths.dsmorgan.com (mirrored:
+  keep the two copies identical). Load after tokens.css.
+  - .site-mark: the small signal-red dot before the name in the running head.
+  - The keyboard layer (keys.js): #keybar and the highlight on [data-key-item].
+*/
+
+.site-mark {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-1px);
+}
+
+.keybar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  font: 12px/22px var(--font-mono);
+  background: var(--keybar);
+  color: var(--dim);
+}
+.keybar[hidden] { display: none; }
+.keybar > * { padding: 0 10px; }
+.keybar .keybar-mode { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.keybar .keybar-hints { margin-left: auto; color: var(--mute); }
+
+[data-key-item].is-current { box-shadow: inset 2px 0 0 var(--accent); background: var(--hl); }
+
+@media print {
+  .keybar { display: none !important; }
+}

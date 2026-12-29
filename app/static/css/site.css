@@ -1,0 +1,1753 @@
+/*
+  dsmorgan.com: the plain design. White page, black text, one system typeface,
+  signal red as the only colour, a 760px reading column and thin grey rules.
+  Dark mode follows the visitor's own system setting (tokens.css); there is no
+  switch, no background image and no animation.
+
+  Load order: tokens.css and kit.css (the kit shared with maths.dsmorgan.com:
+  never edit those two here alone), then this file. The CV page adds cv.css.
+
+  1. The page      2. Running head and footer      3. Shared pieces
+  4. Home page     5. Inner pages                  6. Forms and the admin
+  7. Narrow screens                                8. Print
+*/
+
+/* 1. The page */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--fg);
+  font: 16px/1.6 var(--font-sans);
+  font-feature-settings: "tnum" 1;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--hl);
+}
+
+.wrap {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* The keyboard bar (kit.css) is fixed to the bottom; keep the last line clear of it. */
+:root.keys-on body {
+  padding-bottom: 22px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: -5rem;
+  left: 24px;
+  z-index: 20;
+  padding: 4px 12px;
+  border: 1px solid var(--rule-strong);
+  background: var(--page);
+  color: var(--fg);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* 2. Running head and footer */
+
+.masthead {
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 20px;
+  min-height: 56px;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.who:hover {
+  color: var(--fg);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+}
+
+.site-nav a {
+  color: var(--dim);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--accent);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.masthead-label {
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The footer: a tinted band across the page, the name and a line on the
+   left, two short columns of links on the right. */
+.site-foot {
+  margin-top: 88px;
+  padding: 44px 0 28px;
+  border-top: 1px solid var(--rule);
+  background: var(--tint);
+  color: var(--dim);
+  font-size: 14.5px;
+}
+
+.foot-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px 48px;
+}
+
+.foot-who {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.site-foot .foot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 2px;
+  color: var(--fg);
+  font-size: 17px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.foot-links {
+  display: flex;
+  gap: 56px;
+}
+
+.foot-label {
+  margin-bottom: 8px;
+  color: var(--mute);
+  font: 600 11.5px/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.foot-links ul {
+  padding: 0;
+  list-style: none;
+}
+
+.foot-links li + li {
+  margin-top: 5px;
+}
+
+.site-foot a {
+  color: var(--fg);
+}
+
+.foot-links a {
+  text-decoration: none;
+}
+
+.site-foot a:hover {
+  color: var(--accent);
+}
+
+.foot-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* 3. Shared pieces */
+
+/* A section: an uppercase label over a thin rule. */
+.sec {
+  margin-top: 56px;
+}
+
+.sec > h2,
+.label {
+  margin-bottom: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.small,
+.note {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.note {
+  margin-top: 14px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/*
+  Items the keyboard layer visits (kit.css draws the current one with a red
+  rule and a tint). Each reaches 12px past the column on both sides, so the
+  highlight has room and the text stays on the column; the rule between items
+  is drawn back on the column.
+*/
+.item {
+  position: relative;
+  margin-inline: -12px;
+  padding-inline: 12px;
+  scroll-margin: 28px 0;
+}
+
+.item + .item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Links that lead on from an item. */
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 15px;
+}
+
+/* Rows: a label column and the matter beside it (contact, studies). */
+/* No column gap, so the rule under each row runs unbroken. */
+.rows {
+  display: grid;
+  grid-template-columns: calc(8.5em + 16px) minmax(0, 1fr);
+}
+
+.rows dt,
+.rows dd {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rows dt {
+  padding-top: 10px;
+  padding-right: 16px;
+  color: var(--mute);
+  font-size: 14.5px;
+}
+
+.rows dt:nth-last-of-type(1),
+.rows dd:last-child {
+  border-bottom: 0;
+}
+
+.disciplines {
+  grid-template-columns: calc(12em + 16px) minmax(0, 1fr);
+}
+
+.disciplines dd {
+  color: var(--dim);
+}
+
+/* Notices: a line of text with a signal-red rule beside it. */
+.notice {
+  margin: 24px 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--accent);
+}
+
+.notice-success {
+  border-left-color: var(--rule-strong);
+}
+
+/* 4. Home page */
+
+.hero {
+  padding: 64px 0 8px;
+}
+
+.hero h1 {
+  font-size: 34px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* The degree: Northwest's logo, a thin rule, then the degree and GPA. */
+.hero .role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+
+.nw-logo {
+  width: auto;
+  height: 34px;
+}
+
+.hero .role span {
+  padding-left: 16px;
+  border-left: 1px solid var(--rule-strong);
+  color: var(--dim);
+  font-size: 16px;
+}
+
+.hero .what {
+  max-width: 34em;
+  margin-top: 18px;
+  font-size: 19px;
+}
+
+.hero .seek {
+  margin-top: 18px;
+  color: var(--dim);
+}
+
+.hero .seek b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 26px;
+}
+
+/* Currently building: NerdyPros and tabmux, each dressed as its own site.
+   This is the one place on the page that moves; all of it stops for people
+   who ask their system for reduced motion. */
+.building .consultancy {
+  margin-top: 16px;
+}
+
+.consultancy,
+.product {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 22px;
+  padding: 18px 20px 18px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+  animation: banner-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* NerdyPros: nerdypros.com's charcoal, mark, wordmark and orange, the same in
+   light and dark. */
+.consultancy {
+  --np-charcoal: #1f1d1e;
+  --np-line: #3b3738;
+  --np-grey: #e5e5e5;
+  --np-dim: #bab6b3;
+  --np-orange: #ff3300;
+  --np-orange-light: #ff5c3a;
+  --np-ink: #0f0e0f;
+  --go-bg: var(--np-orange);
+  --go-fg: var(--np-ink);
+  --go-hover: var(--np-orange-light);
+  border: 1px solid var(--np-line);
+  background: var(--np-charcoal);
+  color: var(--np-grey);
+}
+
+/* tabmux: tabmux.sh's white and signal red, so it follows light and dark. */
+.product {
+  --go-bg: #c93a12;
+  --go-fg: #fff;
+  --go-hover: #a92f0e;
+  margin-top: 12px;
+  border: 1px solid var(--rule-strong);
+  background: var(--page);
+  color: var(--fg);
+  animation-delay: 120ms;
+}
+
+/* CoreGroup: coregroup.app's cream, navy and hunter green, the same in
+   light and dark, as NerdyPros keeps its charcoal. */
+.product.cg {
+  --go-bg: #1a3c2a;
+  --go-fg: #f5f3ee;
+  --go-hover: #2d5a3d;
+  border-color: #e3e0d6;
+  background: #f5f3ee;
+  color: #0f1b3d;
+  animation-delay: 240ms;
+}
+
+.product.cg:hover {
+  border-color: #5a675f;
+  color: #0f1b3d;
+}
+
+.product.cg .product-what {
+  color: #5a675f;
+}
+
+.cg-name {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* The CoreGroup mark on its own white tile, which tips on hover. */
+.product .cg-mark {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e3e0d6;
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.product.cg:hover .cg-mark,
+.product.cg:focus-visible .cg-mark {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+/* The banners keep their own text colours on hover. */
+.consultancy:hover {
+  color: var(--np-grey);
+}
+
+.product:hover {
+  border-color: var(--dim);
+  color: var(--fg);
+}
+
+.consultancy-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.consultancy-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 20px;
+  font-weight: 800;
+  font-stretch: condensed;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.np-mark {
+  width: auto;
+  height: 22px;
+  color: var(--np-orange);
+  transform-origin: 80% 50%;
+}
+
+.consultancy:hover .np-mark,
+.consultancy:focus-visible .np-mark {
+  animation: np-nudge 520ms ease-in-out;
+}
+
+/* The tagline types out once, a letter at a time, then a cursor blinks. */
+.consultancy-what {
+  --letters: 37;
+  display: inline-flex;
+  align-items: center;
+  color: var(--np-dim);
+  font: 12px/1.5 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.typed {
+  display: inline-block;
+  overflow: hidden;
+  width: calc(var(--letters) * (1ch + 0.14em));
+  white-space: nowrap;
+  animation: np-type 1500ms steps(37, end) 500ms both;
+}
+
+.consultancy-what::after {
+  content: "";
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--np-orange);
+  animation: np-blink 1s steps(1, end) infinite;
+}
+
+.product-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* The tabmux logo, which splits into four windows on hover. */
+.tm-tile {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.tm-mark {
+  display: block;
+  width: 28px;
+  height: 28px;
+  color: #c93a12;
+  transition:
+    opacity 180ms ease,
+    transform 220ms ease;
+}
+
+.tm-tile i {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: #c93a12;
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    opacity 160ms ease,
+    transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.tm-tile i:nth-of-type(1) {
+  top: 0;
+  left: 0;
+}
+
+.tm-tile i:nth-of-type(2) {
+  top: 0;
+  right: 0;
+  transition-delay: 40ms;
+}
+
+.tm-tile i:nth-of-type(3) {
+  bottom: 0;
+  left: 0;
+  transition-delay: 80ms;
+}
+
+.tm-tile i:nth-of-type(4) {
+  right: 0;
+  bottom: 0;
+  transition-delay: 120ms;
+}
+
+.product:hover .tm-mark,
+.product:focus-visible .tm-mark {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.product:hover .tm-tile i,
+.product:focus-visible .tm-tile i {
+  opacity: 1;
+  transform: none;
+}
+
+.product-what {
+  color: var(--dim);
+  font-size: 15px;
+}
+
+/* Both buttons: one shape, one size, one movement, always on the right; only
+   the colours are each brand's own. */
+.banner-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 168px;
+  padding: 8px 0;
+  border-radius: 999px;
+  background: var(--go-bg);
+  color: var(--go-fg);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.banner-go-arrow {
+  display: inline-block;
+}
+
+.consultancy:hover .banner-go,
+.consultancy:focus-visible .banner-go,
+.product:hover .banner-go,
+.product:focus-visible .banner-go {
+  background: var(--go-hover);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.18);
+  transform: translateY(-1px);
+}
+
+/* The arrow leaves on the right and comes back in from the left. */
+.consultancy:hover .banner-go-arrow,
+.consultancy:focus-visible .banner-go-arrow,
+.product:hover .banner-go-arrow,
+.product:focus-visible .banner-go-arrow {
+  animation: arrow-loop 420ms ease-in-out;
+}
+
+.consultancy:focus-visible {
+  outline: 2px solid var(--np-orange);
+  outline-offset: 3px;
+}
+
+.product:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes np-type {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes np-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes np-nudge {
+  30% {
+    transform: rotate(-14deg);
+  }
+
+  60% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes arrow-loop {
+  45% {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+
+  55% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .consultancy,
+  .product,
+  .typed,
+  .consultancy-what::after,
+  .consultancy:hover .np-mark,
+  .consultancy:focus-visible .np-mark,
+  .consultancy:hover .banner-go-arrow,
+  .consultancy:focus-visible .banner-go-arrow,
+  .product:hover .banner-go-arrow,
+  .product:focus-visible .banner-go-arrow {
+    animation: none;
+  }
+
+  .banner-go,
+  .tm-mark,
+  .tm-tile i,
+  .product .cg-mark {
+    transition: none;
+  }
+
+  .product.cg:hover .cg-mark,
+  .product.cg:focus-visible .cg-mark {
+    transform: none;
+  }
+
+  .consultancy:hover .banner-go,
+  .consultancy:focus-visible .banner-go,
+  .product:hover .banner-go,
+  .product:focus-visible .banner-go {
+    transform: none;
+  }
+}
+
+/* Case studies: a red number, where and when, a title, then Problem / Built /
+   Result / Stack. The result is picked out in the accent; stacks are tags. */
+#work {
+  counter-reset: case;
+}
+
+.case {
+  padding-block: 26px 28px;
+  counter-increment: case;
+}
+
+.where {
+  margin-bottom: 6px;
+  color: var(--mute);
+  font-size: 13.5px;
+}
+
+.case .where {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+  font: 600 12px/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.case .where::before {
+  content: counter(case, decimal-leading-zero);
+  content: counter(case, decimal-leading-zero) / "";
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.case h3,
+.entry h3 {
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.case h3 {
+  letter-spacing: -0.01em;
+}
+
+.case dl {
+  display: grid;
+  grid-template-columns: 7.2rem minmax(0, 1fr);
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+
+.case dt {
+  padding-top: 4px;
+  color: var(--mute);
+  font: 600 11px/1.6 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.case dt.result {
+  padding-top: 10px;
+  color: var(--accent);
+}
+
+.case dd.result {
+  margin-left: -14px;
+  padding: 6px 12px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  background: var(--hl);
+}
+
+.figure {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.stack {
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+
+.case dd.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.case .stack .sep {
+  display: none;
+}
+
+.tag {
+  padding: 1px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--tint);
+  font-size: 12.5px;
+}
+
+/* rem, not em: .go and .how are set smaller than the list they line up with. */
+.case .go,
+.case .how {
+  margin-left: calc(7.2rem + 16px);
+}
+
+.case .go {
+  margin-top: 14px;
+}
+
+/* "How it works": an outline button that opens the case study's pop-up. */
+.case .how {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 6px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 14px;
+}
+
+.case .how span {
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.case .how:hover,
+.case .how:focus-visible {
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+/* The pop-up: the browser's popover, centred over a dimmed page. */
+.how-pop {
+  width: min(780px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  padding: 24px 28px 28px;
+  overflow: auto;
+  border: 1px solid var(--rule-strong);
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--fg);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+}
+
+.how-pop::backdrop {
+  background: rgb(20 20 20 / 0.55);
+}
+
+.how-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.how-eyebrow {
+  color: var(--accent);
+  font: 600 12px/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.how-pop h4 {
+  margin-top: 4px;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.how-pop .how-close {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dim);
+  font: 400 22px/1 var(--font-sans);
+}
+
+.how-pop .how-close:hover,
+.how-pop .how-close:focus-visible {
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+/* Three steps in a row, joined by arrows; the middle one, where the work
+   happens, in the accent. */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.flow li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--page);
+  counter-increment: step;
+}
+
+.flow li.hot {
+  border-color: var(--accent);
+  background: var(--hl);
+}
+
+.flow li::after {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  color: var(--mute);
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.flow li + li::before {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  left: -24px;
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.flow-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--fg);
+}
+
+.flow li.hot .flow-icon {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.flow-icon svg,
+.flow-note-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.flow b {
+  font-weight: 650;
+}
+
+.flow-text {
+  color: var(--dim);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.flow-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--dim);
+  font-size: 14.5px;
+}
+
+.flow-note-icon {
+  flex: none;
+  color: var(--accent);
+}
+
+/* Also: smaller pieces, a title and its stack on one line. */
+.also {
+  list-style: none;
+}
+
+.also li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding-block: 14px;
+}
+
+.also b {
+  font-weight: 600;
+}
+
+.also .stack {
+  color: var(--mute);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.also p {
+  grid-column: 1 / -1;
+  color: var(--dim);
+}
+
+/* Research and notes. */
+.bib {
+  list-style: none;
+}
+
+.bib li {
+  padding-block: 12px;
+}
+
+/* The CV in brief, from cv.toml. */
+.cv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cv-table th,
+.cv-table td {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cv-table th {
+  width: 8.5em;
+  padding-top: 10px;
+  color: var(--mute);
+  font-size: 14.5px;
+  font-weight: 400;
+}
+
+.cv-table tr:last-child > * {
+  border-bottom: 0;
+}
+
+.cv-table span {
+  color: var(--dim);
+}
+
+.more {
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+/* 5. Inner pages */
+
+.page-head {
+  padding: 56px 0 0;
+}
+
+.page-head h1 {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.page-head .lede {
+  max-width: 34em;
+  margin-top: 14px;
+  color: var(--dim);
+  font-size: 18px;
+}
+
+.page-head + .sec {
+  margin-top: 40px;
+}
+
+/* The Research catalogue. */
+.research-list {
+  list-style: none;
+}
+
+.entry {
+  padding-block: 22px 24px;
+}
+
+.entry h3 a {
+  text-decoration: none;
+}
+
+.entry h3 a:hover {
+  text-decoration: underline;
+}
+
+.entry .summary {
+  margin-top: 8px;
+  color: var(--dim);
+}
+
+.entry .go {
+  margin-top: 10px;
+}
+
+.empty {
+  padding: 14px 0;
+  color: var(--mute);
+}
+
+.back {
+  margin-top: 28px;
+}
+
+/* 6. Forms and the admin */
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+.fields-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 28em;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--page);
+  color: var(--fg);
+  font: inherit;
+  appearance: none;
+}
+
+.field textarea {
+  min-height: 7.5em;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+}
+
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--fg);
+  box-shadow: inset 0 0 0 100px var(--page);
+  caret-color: var(--fg);
+}
+
+/* A select is a plain field with a small chevron. */
+.select {
+  position: relative;
+  display: block;
+}
+
+.select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--mute);
+  border-bottom: 1.5px solid var(--mute);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select select {
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.field option {
+  background: var(--page);
+  color: var(--fg);
+}
+
+.has-error label,
+.field-error {
+  color: var(--accent);
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--accent);
+}
+
+.field-error {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.help {
+  margin-top: 12px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.submit {
+  margin-top: 20px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Buttons: solid ink for the main action, an outline for the rest. */
+button,
+input[type="submit"],
+.button {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--fg);
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--page);
+  font: 600 15px/1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+button:hover,
+input[type="submit"]:hover,
+.button:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+button.secondary {
+  border-color: var(--rule-strong);
+  background: transparent;
+  color: var(--fg);
+}
+
+button.secondary:hover {
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+.danger,
+input[type="submit"].danger {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The honeypot is for bots only. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cf-turnstile {
+  margin-top: 20px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.status,
+.muted {
+  color: var(--mute);
+}
+
+.status {
+  font-size: 14px;
+}
+
+.admin h1 {
+  margin: 48px 0 24px;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.admin-head h1 {
+  margin-bottom: 0;
+}
+
+.admin-section {
+  margin-top: 48px;
+}
+
+.admin-section > h2 {
+  margin-bottom: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-entry {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.admin-entry:last-child {
+  border-bottom: 0;
+}
+
+.admin-entry h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.admin-entry > * + * {
+  margin-top: 6px;
+}
+
+.admin-entry.is-handled {
+  color: var(--mute);
+}
+
+.request-message {
+  padding-left: 12px;
+  border-left: 2px solid var(--rule);
+  color: var(--dim);
+  white-space: pre-line;
+}
+
+.back-link {
+  margin-top: 32px;
+  font-size: 15px;
+}
+
+.back-link + h1 {
+  margin-top: 12px;
+}
+
+.confirm {
+  margin-top: 24px;
+}
+
+/* 7. Narrow screens */
+
+@media (max-width: 640px) {
+  /* The logo and degree stay on one line on a phone. */
+  .hero .role {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .nw-logo {
+    height: 28px;
+  }
+
+  .hero .role span {
+    padding-left: 12px;
+    font-size: 14.5px;
+  }
+
+  .foot-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .foot-links {
+    gap: 40px;
+  }
+
+  .wrap {
+    padding: 0 20px;
+  }
+
+  .skip-link {
+    left: 20px;
+  }
+
+  .masthead .wrap {
+    column-gap: 14px;
+  }
+
+  .site-nav {
+    gap: 0 14px;
+  }
+
+  .site-nav a {
+    font-size: 14px;
+  }
+
+  /* One line for the running head: Work is the home page's own first section. */
+  .site-nav a:first-child {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 40px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+
+  .hero .what {
+    font-size: 18px;
+  }
+
+  .page-head {
+    padding-top: 40px;
+  }
+
+  .page-head h1 {
+    font-size: 26px;
+  }
+
+  .consultancy,
+  .product {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  /* On a phone the button sits under the text, still on the right. */
+  .banner-go {
+    align-self: flex-end;
+  }
+
+  /* Too narrow for the tagline on one line: it wraps and does not type. */
+  .typed {
+    display: inline;
+    width: auto;
+    white-space: normal;
+    animation: none;
+  }
+
+  .consultancy-what {
+    display: block;
+  }
+
+  .consultancy-what::after {
+    display: inline-block;
+    vertical-align: -0.2em;
+  }
+
+  .case dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .case dd {
+    margin-bottom: 8px;
+  }
+
+  .case dt.result {
+    padding-top: 4px;
+  }
+
+  .case dd.result {
+    margin-left: 0;
+  }
+
+  .case .go,
+  .case .how {
+    margin-left: 0;
+  }
+
+  /* On a phone the steps stack, joined by arrows pointing down. */
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .flow li + li::before {
+    content: "↓";
+    top: -22px;
+    left: 24px;
+    transform: none;
+  }
+
+  .how-pop {
+    padding: 20px 18px 22px;
+  }
+
+  .also li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .also .stack {
+    white-space: normal;
+  }
+
+  .rows,
+  .disciplines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rows dt {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .rows dd {
+    padding-top: 2px;
+  }
+
+  .cv-table th {
+    width: 6.5em;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 8. Print: the page as it reads, without the furniture. */
+
+@page {
+  margin: 16mm 18mm;
+}
+
+@media print {
+  /* The banners print as plain ink, without the cursor. */
+  .consultancy,
+  .product,
+  .product.cg {
+    border-color: #888;
+    background: none;
+    color: #000;
+    animation: none;
+  }
+
+  .np-mark,
+  .tm-mark,
+  .consultancy-what,
+  .product-what {
+    color: #000;
+  }
+
+  .typed {
+    width: auto;
+    white-space: normal;
+    animation: none;
+  }
+
+  .consultancy-what::after {
+    display: none;
+  }
+
+  .banner-go {
+    width: auto;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: #000;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  .wrap {
+    max-width: none;
+    padding: 0;
+  }
+
+  .skip-link,
+  .site-nav,
+  .site-foot,
+  .noprint {
+    display: none !important;
+  }
+
+  .masthead .wrap {
+    min-height: 0;
+    padding-bottom: 8px;
+  }
+
+  .hero,
+  .page-head {
+    padding-top: 24px;
+  }
+
+  .sec {
+    margin-top: 28px;
+  }
+
+  .sec > h2 {
+    break-after: avoid;
+  }
+
+  .item,
+  .consultancy,
+  .product,
+  .cv-table tr,
+  .rows dd {
+    break-inside: avoid;
+  }
+
+  .case .how,
+  .how-pop {
+    display: none;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}

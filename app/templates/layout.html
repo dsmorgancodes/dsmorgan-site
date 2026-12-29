@@ -1,0 +1,23 @@
+{#- The document shared by the public pages (base.html) and the admin (admin/base.html). -#}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {#- Light only: the site has no dark mode. #}
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#ffffff">
+    <title>{% block title %}{{ current_page.document_title if current_page else "Drew Schaffner" }}{% endblock %}</title>
+    {% block meta %}{% endblock %}
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    {#- tokens.css and kit.css are the kit shared with maths.dsmorgan.com; site.css is this site's. #}
+    {% for sheet in ("tokens", "kit", "site") %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ sheet ~ '.css') }}">
+    {% endfor %}
+    {% block scripts %}{% endblock %}
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    {% block body %}{% endblock %}
+  </body>
+</html>

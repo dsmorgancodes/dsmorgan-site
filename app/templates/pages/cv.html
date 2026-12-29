@@ -1,182 +1,148 @@
+{#-
+  The CV, from app/content/cv.toml (app/cv.py), followed by the request form.
+  tools/cv/build.py typesets a PDF from the same file for applications; the
+  site does not link it. One column, set to read (and print) like the PDF.
+-#}
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
+{% from "macros.html" import field, flashes %}
+{% block keybar_file %}cv{% endblock %}
 {% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cv.css') }}">
   {% if site_key %}
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-            async
-            defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
   {% endif %}
 {% endblock %}
-{% macro field(f, wide=False) %}
-  <div class="form-field{% if wide %} form-field-wide{% endif %}">
-    {{ f.label }}
-    {{ f(aria_invalid="true" if f.errors else "false", **kwargs) }}
-    {% for error in f.errors %}
-      <p class="field-error" role="alert">{{ error }}</p>
-    {% endfor %}
-  </div>
-{% endmacro %}
-{% macro section_symbol(name) %}
-  <svg class="resume-symbol"
-       viewBox="0 0 32 32"
-       width="28"
-       height="28"
-       aria-hidden="true"
-       focusable="false"
-       fill="none"
-       stroke="currentColor"
-       stroke-width="2"
-       stroke-linecap="square"
-       stroke-linejoin="miter"
-       shape-rendering="crispEdges">
-    {% if name == "education" %}
-      <path d="M14 5h4v2h4v2h4v2h4v2h-4v2h-4v2h-4v2h-4v-2h-4v-2H6v-2H2v-2h4V9h4V7h4ZM8 18v6h4v2h8v-2h4v-6m6-5v13" />
-    {% elif name == "positions" %}
-      <path d="M4 10h24v16H4ZM10 10V6h12v4M4 16h6v2h12v-2h6M14 18v4h4v-4" />
-    {% elif name == "skills" %}
-      <path d="M10 8v4H6v8h4v4M22 8v4h4v8h-4v4M18 4v8h-2v8h-2v8" />
-    {% endif %}
-  </svg>
-{% endmacro %}
+{# Messages about the request belong next to the form, not at the top of the page. #}
+{% block flashes %}{% endblock %}
 {% block content %}
-  <section class="accent-page" aria-labelledby="page-heading">
-    <div class="page-intro">
-      <div class="study-intro-layout">
-        {{ page_head('Resume', 'My work connects mathematics, data analysis, and practical systems: turning information into insight and building tools that people can rely on. Below are my education, professional experience, and the technologies I work with. A full CV is available on request.') }}
-        <svg class="study-art"
-             viewBox="0 0 64 64"
-             width="128"
-             height="128"
-             aria-hidden="true"
-             focusable="false"
-             fill="url(#resume-art-fade)"
-             shape-rendering="crispEdges">
-          <defs>
-          <linearGradient id="resume-art-fade" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="currentColor" />
-          <stop offset=".45" stop-color="currentColor" stop-opacity=".8" />
-          <stop offset="1" stop-color="currentColor" stop-opacity=".1" />
-          </linearGradient>
-          </defs>
-          <path fill-rule="evenodd" d="M12 4h28v4h4v4h4v4h4v44H12ZM16 8v48h32V20H36V8Zm24 4v4h4Z" />
-          <path d="M22 16h8v8h-8ZM20 28h12v4H20Zm0 10h24v2H20Zm0 6h24v2H20Zm0 6h16v2H20Z" opacity=".7" />
-        </svg>
+  <article class="cv" aria-labelledby="page-heading">
+    {#- One column, in the order a recruiter reads and an applicant tracking
+        system expects: who and where, summary, experience, projects, skills,
+        education, volunteer experience. Every point is shown. #}
+    <header class="cv-head">
+      <h1 id="page-heading">{{ cv.name }}</h1>
+      <p class="cv-headline">{{ cv.headline }}</p>
+      <address class="cv-contact">
+        {% if cv.location %}<p class="cv-where">{{ cv.location }}{% if cv.availability %} · {{ cv.availability }}{% endif %}</p>{% endif %}
+        <ul class="cv-links">
+          <li><a href="mailto:{{ cv.email }}">{{ cv.email }}</a></li>
+          {% if cv.website %}<li><a href="{{ cv.website }}">{{ cv.website.split("://")[-1].rstrip("/") }}</a></li>{% endif %}
+          {% if cv.linkedin %}<li><a href="{{ cv.linkedin }}">LinkedIn</a></li>{% endif %}
+          {% if cv.github %}<li><a href="{{ cv.github }}">GitHub</a></li>{% endif %}
+        </ul>
+      </address>
+    </header>
+
+    <section class="cv-section" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Summary</h2>
+      <div class="cv-summary">
+        {% for paragraph in cv.summary.split("\n\n") %}<p>{{ paragraph }}</p>{% endfor %}
       </div>
-    </div>
-    <div class="ledger">
-      <h2 class="ledger-heading">{{ section_symbol("education") }}<span>Education</span></h2>
-      <div>
-        <div class="ledger-entry education-row">
-          <div>
-            <h3>M.S. in Mathematics</h3>
-            <p>Northwest Missouri State University</p>
-            <p class="education-years">2024–2026</p>
+    </section>
+
+    <section class="cv-section" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience</h2>
+      {#- Employer first, then each role there with its dates and every point. #}
+      {% for employer in cv.experience | cv_employers %}
+        <div class="cv-employer">
+          <div class="cv-line">
+            <h3>{{ employer.organization }}</h3>
+            {#- With more than one role there, the whole stay shows beside the place. #}
+            <p class="cv-meta">{{ employer.place }}{% if employer.roles | length > 1 %} · {{ employer.roles[-1].start | cv_months(employer.roles[0].end) }}{% endif %}</p>
           </div>
-          <span class="gpa-badge">GPA <strong>4.00</strong></span>
+          {% for job in employer.roles %}
+            <div class="cv-role" data-key-item>
+              <div class="cv-line">
+                <h4>{{ job.title }}</h4>
+                <p class="cv-meta">{{ job.start | cv_months(job.end) }}</p>
+              </div>
+              <ul class="cv-bullets">
+                {% for point in job.bullets %}<li>{{ point }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
         </div>
-        <div class="ledger-entry education-row">
-          <div>
-            <h3>B.S. in Mathematics</h3>
-            <p>Olivet Nazarene University</p>
-            <p class="education-years">2017–2021</p>
+      {% endfor %}
+    </section>
+
+    {% if cv.projects %}
+      <section class="cv-section" aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        {% for project in cv.projects %}
+          <div class="cv-project" data-key-item>
+            <div class="cv-line">
+              <h3>{{ project.name }}</h3>
+              <p class="cv-meta"><a href="{{ project.url }}">{{ project.url.split("://")[-1].rstrip("/") }}</a></p>
+            </div>
+            <p class="cv-desc">{{ project.text }}</p>
           </div>
-          <span class="gpa-badge">GPA <strong>3.74</strong></span>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="cv-section" aria-labelledby="skills-heading">
+      <h2 id="skills-heading">Skills</h2>
+      <dl class="cv-rows">
+        {% for group in cv.skills %}
+          <dt>{{ group.label }}</dt>
+          <dd>{% for item in group.value.split(", ") %}<span class="cv-skill">{{ item }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+        {% endfor %}
+      </dl>
+    </section>
+
+    <section class="cv-section" aria-labelledby="education-heading">
+      <h2 id="education-heading">Education</h2>
+      <ul class="cv-list">
+        {% for degree in cv.education %}
+          <li class="cv-line">
+            <span><b class="cv-title">{{ degree.degree }}</b>, <span class="cv-org">{{ degree.institution }}{% if degree.note %} · {{ degree.note }}{% endif %}</span></span>
+            <span class="cv-meta">{{ degree.end | cv_month }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="cv-note"><a href="{{ url_for('pages.studies') }}">Areas of study</a>: the graduate disciplines behind the M.S.</p>
+    </section>
+
+    {% if cv.volunteer %}
+      <section class="cv-section" aria-labelledby="volunteer-heading">
+        <h2 id="volunteer-heading">Volunteer experience</h2>
+        <ul class="cv-list">
+          {% for role in cv.volunteer %}
+            <li class="cv-line">
+              <span><b class="cv-title">{{ role.title }}</b>, <span class="cv-org">{{ role.organization }}</span></span>
+              <span class="cv-meta">{{ role.start | cv_months(role.end) }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <section class="cv-request noprint" id="request" aria-labelledby="request-heading">
+      <h2 id="request-heading">References</h2>
+      <form method="post" action="{{ url_for('pages.cv', _anchor='request') }}" class="request-form" novalidate>
+        <p class="intro">For references, or a version of this CV for a particular role, email <a href="mailto:{{ cv.email }}">{{ cv.email }}</a> or leave your details below, and I will reply by email.</p>
+        {{ flashes() }}
+        {{ form.hidden_tag() }}
+        <div class="fields">
+          {{ field(form.name, autocomplete="name", required=True) }}
+          {{ field(form.email, type="email", autocomplete="email", required=True) }}
+          {{ field(form.organization, autocomplete="organization", required=True) }}
+          {{ field(form.role, autocomplete="organization-title") }}
+          {{ field(form.phone, type="tel", autocomplete="tel") }}
+          {{ field(form.reason, required=True) }}
+          {{ field(form.message, wide=True, rows=4) }}
         </div>
-      </div>
-    </div>
-    <div class="ledger">
-      <h2 class="ledger-heading">{{ section_symbol("positions") }}<span>Positions</span></h2>
-      <div>
-        <div class="ledger-entry">
-          <h3>Data &amp; Systems Analyst</h3>
-          <p>Home Mortgage Specialists, Inc.</p>
-          <p class="help-text">Turning our data into clear insights, while making sure all company software runs smoothly for our end users.</p>
+        <div class="honeypot" aria-hidden="true">
+          {{ form.website.label }}
+          {{ form.website(tabindex="-1", autocomplete="off") }}
         </div>
-        <div class="ledger-entry">
-          <h3>Owner, Consultant</h3>
-          <p>Nerdy Pros (Design Studio Morgan, LLC)</p>
-          <p class="help-text">Building data pipelines, websites, web applications and IT infrastructure for Mortgage Companies, Financial Planners, Realtors and More.</p>
-        </div>
-      </div>
-    </div>
-    <div class="ledger">
-      <h2 class="ledger-heading">{{ section_symbol("skills") }}<span>Skills</span></h2>
-      <div>
-        <div class="ledger-entry">
-          <h3>Languages</h3>
-          <ul class="skill-tags" aria-label="Programming languages">
-            <li>Python</li>
-            <li>SQL</li>
-            <li>C#</li>
-            <li>C++</li>
-            <li>JavaScript</li>
-            <li>TypeScript</li>
-            <li>LaTeX</li>
-          </ul>
-        </div>
-        <div class="ledger-entry">
-          <h3>Editors</h3>
-          <p class="help-text">An adaptable programmer, comfortable in many environments. The best tool for the job, in my humble opinion, is Neovim running my own <a href="https://github.com/dsmorgancodes/neovim-config/">custom config</a>. I also enjoy VS Code: a GUI is nice, but a TUI is better.</p>
-        </div>
-        <div class="ledger-entry">
-          <h3>Cloud</h3>
-          <p class="help-text">Most familiar with Azure and Google Cloud from ETL work for the banks and mortgage companies I serve. I have also worked with AWS.</p>
-        </div>
-        <div class="ledger-entry">
-          <h3>Databases</h3>
-          <p class="help-text">The best database is Postgres. If you disagree, try a service like Neon: the free tier is generous, the service is lightning fast, and the paid tier is even better.</p>
-        </div>
-        <div class="ledger-entry">
-          <h3>Version Control</h3>
-          <p class="help-text">Github is the name in the game. If something better was out there I'd use it. But Github has served me in every single environment I have ever worked in. A good note though, if you're looking to spend less on Github Actions, use <a href="https://www.blacksmith.sh/">Blacksmith</a>.</p>
-        </div>
-        <div class="ledger-entry">
-          <h3>Micro-Services</h3>
-          <ul class="skill-tags" aria-label="Micro-services">
-            <li>Stripe - For Payments</li>
-            <li>Resend, Twillio - For Email/Text</li>
-            <li>Neon - For SQL Database</li>
-            <li>Docker - For Containerization</li>
-            <li>Cloudflare Turnstile - For Authenticated Form Submissions</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section id="request"
-           class="request-card accent-page"
-           aria-labelledby="request-heading">
-    <h2 id="request-heading">Request the Full CV</h2>
-    <p class="muted">
-      The complete curriculum vitae is shared on request. Leave your details
-      and I will reply personally by email.
-    </p>
-    <form method="post"
-          action="{{ url_for('pages.cv') }}#request"
-          class="request-form"
-          novalidate>
-      {{ form.hidden_tag() }}
-      <div class="form-grid">
-        {{ field(form.name, autocomplete="name", required=True) }}
-        {{ field(form.email, type="email", autocomplete="email", required=True) }}
-        {{ field(form.organization, autocomplete="organization", required=True) }}
-        {{ field(form.role, autocomplete="organization-title") }}
-        {{ field(form.phone, type="tel", autocomplete="tel") }}
-        {{ field(form.reason, required=True) }}
-        {{ field(form.message, wide=True, rows=4) }}
-      </div>
-      <div class="honeypot" aria-hidden="true">
-        {{ form.website.label }}
-        {{ form.website(tabindex="-1", autocomplete="off") }}
-      </div>
-      {% if site_key %}
-        <div class="cf-turnstile"
-             data-sitekey="{{ site_key }}"
-             data-theme="auto"
-             data-size="flexible"></div>
-      {% endif %}
-      <p class="help-text">Your details are used only to respond to this request.</p>
-      <p>{{ form.submit() }}</p>
-    </form>
-  </section>
+        {% if site_key %}
+          {#- The widget is drawn light in either colour scheme. #}
+          <div class="cf-turnstile" data-sitekey="{{ site_key }}" data-theme="light" data-size="flexible"></div>
+        {% endif %}
+        <p class="help">Your details are used only to respond to this request.</p>
+        <p class="submit">{{ form.submit() }}</p>
+      </form>
+    </section>
+  </article>
 {% endblock %}

@@ -83,6 +83,25 @@ def test_factory_requires_secret_key(monkeypatch):
         create_app()
 
 
+@pytest.mark.parametrize(
+    "url, driver",
+    [
+        # Production (Neon) always uses psycopg 3, whatever the URL says.
+        ("postgresql://u:p@db.example.com/site?sslmode=require", "postgresql+psycopg"),
+        ("postgres://u:p@db.example.com/site", "postgresql+psycopg"),
+        ("postgresql+psycopg2://u:p@db.example.com/site", "postgresql+psycopg"),
+        # A throwaway SQLite file for local previews is used as given.
+        ("sqlite:////tmp/dsmorgan-preview.db", "sqlite"),
+    ],
+)
+def test_database_url_driver(monkeypatch, url, driver):
+    monkeypatch.setenv("FLASK_SECRET_KEY", "x")
+    monkeypatch.setenv("DATABASE_URL", url)
+    configured = create_app().config["SQLALCHEMY_DATABASE_URI"]
+    assert configured.drivername == driver
+    assert configured.database in ("site", "/tmp/dsmorgan-preview.db")
+
+
 def test_cookies_are_secure_by_default(monkeypatch):
     monkeypatch.setenv("FLASK_SECRET_KEY", "x")
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@localhost/db")

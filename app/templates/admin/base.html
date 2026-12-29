@@ -1,0 +1,18 @@
+{#- The admin: the same type and colours as the site, with no keyboard layer. -#}
+{% extends "layout.html" %}
+{% from "macros.html" import flashes %}
+{% block title %}Admin | Drew Schaffner{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="who" href="{{ url_for('pages.index') }}"><span class="site-mark" aria-hidden="true"></span>Drew Schaffner</a>
+      <span class="masthead-label">Admin</span>
+    </div>
+  </header>
+  <main id="main" class="wrap admin">
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+{% endblock %}

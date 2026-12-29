@@ -4,6 +4,7 @@ from flask import Flask, render_template, request
 from sqlalchemy.engine import make_url
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from app import cv
 from app.admin import admin
 from app.cli import create_admin
 from app.extension import csrf, db, login_manager, migrate
@@ -28,6 +29,8 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
         SITE_URL="https://dsmorgan.com",
+        # Research lives on the maths site; FLASK_MATHS_URL points it at a local copy.
+        MATHS_URL="https://maths.dsmorgan.com",
         CV_REQUEST_TO="drew@dsmorgan.com",
         CV_REQUEST_FROM="D.S. Morgan <form@updates.dsmorgan.com>",
         CV_REQUEST_LIMIT_PER_HOUR=3,
@@ -50,9 +53,12 @@ def create_app(test_config=None):
         database_url = os.environ.get("DATABASE_URL")
         if not database_url:
             raise RuntimeError("DATABASE_URL must be configured to run.")
-        app.config["SQLALCHEMY_DATABASE_URI"] = make_url(database_url).set(
-            drivername="postgresql+psycopg"
-        )
+        url = make_url(database_url)
+        if url.get_backend_name() in {"postgres", "postgresql"}:
+            # Production (Neon): always use the psycopg 3 driver.
+            url = url.set(drivername="postgresql+psycopg")
+        # Anything else (a throwaway sqlite:/// file for local previews) is used as given.
+        app.config["SQLALCHEMY_DATABASE_URI"] = url
     else:
         app.config.update(test_config)
 
@@ -81,6 +87,7 @@ def create_app(test_config=None):
         return db.session.get(AdminUser, admin_id)
 
     app.register_blueprint(pages)
+    cv.init_app(app)
     register_security(app)
 
     @app.errorhandler(404)

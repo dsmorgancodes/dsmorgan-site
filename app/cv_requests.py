@@ -58,7 +58,7 @@ def verify_turnstile(token):
 def notification_text(cv_request):
     reasons = dict(CV_REQUEST_REASONS)
     lines = [
-        "A visitor requested your CV.",
+        "A visitor asked for references or a tailored CV.",
         "",
         f"Name:         {cv_request.name}",
         f"Email:        {cv_request.email}",
@@ -70,7 +70,7 @@ def notification_text(cv_request):
         "Message:",
         cv_request.message or "-",
         "",
-        "Reply to this email to send the CV. The request is also saved in the",
+        "Reply to this email to answer them. The request is also saved in the",
         "admin dashboard.",
     ]
     return "\n".join(lines)

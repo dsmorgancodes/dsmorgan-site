@@ -1,54 +1,35 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head, header_art %}
+{% from "macros.html" import page_head %}
+{% block keybar_file %}research{% endblock %}
 {% block content %}
-  <section class="accent-page" aria-labelledby="page-heading">
-    <div class="page-intro">
-      <div class="study-intro-layout">
-        {{ page_head("Selected Work", "Papers, proofs, coursework, and projects in mathematics and data science.") }}
-        {{ header_art("work") }}
-      </div>
-    </div>
+  {% call page_head("Research") %}Work in statistics, data science and mathematics, newest first.{% endcall %}
+
+  <section class="sec" aria-labelledby="list-heading">
+    <h2 id="list-heading">Papers, projects and proofs</h2>
     {% if entries %}
-      <div class="catalog">
+      <ul class="research-list">
         {% for entry in entries %}
-          <article class="catalog-card">
-            <header>
-              <span class="catalog-type">
-                <svg viewBox="0 0 32 32" width="24" height="24"
-                     aria-hidden="true" focusable="false" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linejoin="miter" shape-rendering="crispEdges">
-                  {% if entry.entry_type == "paper" %}
-                    <path d="M7 3h12v4h4v4h2v18H7ZM19 3v8h6M11 15h10m-10 5h10m-10 5h6"/>
-                  {% elif entry.entry_type == "project" %}
-                    <path d="M3 7h10v2h2v2h14v16H3ZM3 13h26"/>
-                  {% elif entry.entry_type == "proof" %}
-                    <path d="M7 3h18v26H7ZM11 9h10m-10 5h10m-10 5h4m3 3h4v4h-4Z"/>
-                  {% endif %}
-                </svg>
-                {{ entry.entry_type | capitalize }}
-              </span>
-              {% if entry.written_date %}
-                <time datetime="{{ entry.written_date.isoformat() }}">{{ entry.written_date.strftime('%B') }} {{ entry.written_date.day }}, {{ entry.written_date.year }}</time>
-              {% endif %}
-            </header>
-            <h2><a href="{{ entry.link }}">{{ entry.title }}</a></h2>
+          <li class="entry item" data-key-item>
+            <p class="m where"><span class="kind">{{ entry.entry_type | capitalize }}</span>
+              {%- if entry.written_date %} · <time datetime="{{ entry.written_date.isoformat() }}">{{ entry.written_date.day }} {{ entry.written_date.strftime('%B') }} {{ entry.written_date.year }}</time>{% endif %}</p>
+            <h3><a href="{{ entry.link }}">{{ entry.title }}</a></h3>
             {% if entry.summary %}
-              <p class="card-summary">{{ entry.summary }}</p>
+              <p class="summary">{{ entry.summary }}</p>
             {% endif %}
-            <div class="toolbar">
+            <p class="go">
               <a href="{{ entry.link }}">Read the {{ entry.entry_type }}</a>
               {% if entry.explorer_url %}
                 <a href="{{ entry.explorer_url }}">Open explorer</a>
               {% endif %}
               {% if entry.version_control_url %}
-                <a href="{{ entry.version_control_url }}">Version Control</a>
+                <a href="{{ entry.version_control_url }}">Version control</a>
               {% endif %}
-            </div>
-          </article>
+            </p>
+          </li>
         {% endfor %}
-      </div>
+      </ul>
     {% else %}
-      <p class="empty-state">Papers, projects, and proofs are coming soon.</p>
+      <p class="empty">Papers, projects and proofs are coming soon.</p>
     {% endif %}
   </section>
 {% endblock %}

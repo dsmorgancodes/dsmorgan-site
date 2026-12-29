@@ -130,7 +130,7 @@ class CVRequestForm(FlaskForm):
     )
     # Honeypot: hidden from people, often filled in by bots.
     website = StringField("Leave this field empty")
-    submit = SubmitField("Request the CV")
+    submit = SubmitField("Send the request")
 
 
 class CSRFOnlyForm(FlaskForm):

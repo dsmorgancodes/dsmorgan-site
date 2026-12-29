@@ -1,65 +1,79 @@
-{%- set page_title = current_page.title if current_page and current_page.endpoint != "index" else None -%}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fdf6e3">
-    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-    <title>{% block title %}{% if page_title %}{{ page_title }} | {% endif %}Drew M. Schaffner{% endblock %}</title>
-    {%- set description = current_page.description if current_page else "Drew M. Schaffner, M.S. Mathematics." %}
-    <meta name="description" content="{% block description %}{{ description }}{% endblock %}">
-    {% if current_page %}
-      {%- set canonical = config.SITE_URL ~ url_for("pages." ~ current_page.endpoint) %}
-      <link rel="canonical" href="{{ canonical }}">
-      <meta property="og:type" content="website">
-      <meta property="og:site_name" content="Drew M. Schaffner">
-      <meta property="og:title" content="{{ page_title or 'Drew M. Schaffner' }}">
-      <meta property="og:description" content="{{ description }}">
-      <meta property="og:url" content="{{ canonical }}">
-      <meta name="twitter:card" content="summary">
-    {% else %}
-      <meta name="robots" content="noindex">
-    {% endif %}
-    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
-    {% for sheet in ("tokens", "base", "components", "pages", "terminal") %}
-      <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ sheet ~ '.css') }}">
-    {% endfor %}
-    {% block head %}{% endblock %}
-  </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="page">
-      <header class="running-head">
-        <a class="site-name" href="{{ url_for('pages.index') }}">D.S. Morgan</a>
-        <button class="theme-toggle" type="button" hidden aria-label="Switch to Everforest Dark" aria-pressed="false" title="Switch to Everforest Dark">
-            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"
-                 fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" shape-rendering="crispEdges">
-              <path d="M14 3h4v4h4v4h4v2h-6v2h4v4h4v4H18v6h-4v-6H4v-4h4v-4h4v-2H6v-2h4V7h4Z"/>
-            </svg>
-        </button>
-      </header>
-      <nav class="terminal-nav" aria-label="Main navigation">
-        {% for page in book_pages %}
-          <a href="{{ url_for('pages.' ~ page.endpoint) }}"{% if current_page == page %} aria-current="page"{% endif %}>{{ {"index": "Home", "studies": "Studies", "work": "Work", "cv": "CV", "contact": "Contact"}[page.endpoint] }}</a>
+{#- Public pages: the running head, the page, the footer and the hidden keyboard bar. -#}
+{% extends "layout.html" %}
+{% from "macros.html" import flashes %}
+{% block meta %}
+  {%- set description = current_page.description if current_page else "Drew Schaffner builds software, data pipelines and integrations for mortgage lenders, credit unions and local businesses." %}
+  <meta name="description" content="{{ description }}">
+  {% if current_page %}
+    {%- set canonical = config.SITE_URL ~ url_for("pages." ~ current_page.endpoint) %}
+    <link rel="canonical" href="{{ canonical }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Drew Schaffner">
+    <meta property="og:title" content="{{ current_page.title }}">
+    <meta property="og:description" content="{{ description }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta name="twitter:card" content="summary">
+  {% else %}
+    <meta name="robots" content="noindex">
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/keys.js') }}" defer></script>
+{% endblock %}
+{% block body %}
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="who" href="{{ url_for('pages.index') }}"{% if request.endpoint == "pages.index" %} aria-current="page"{% endif %}><span class="site-mark" aria-hidden="true"></span>Drew Schaffner</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{{ url_for('pages.index', _anchor='work') }}">Work</a>
+        <a href="{{ config.MATHS_URL }}">Maths</a>
+        {% for endpoint, label in (("cv", "CV"), ("contact", "Contact")) %}
+          <a href="{{ url_for('pages.' ~ endpoint) }}"{% if request.endpoint == "pages." ~ endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
       </nav>
-
-      <main id="main-content" class="{% block main_class %}{% endblock %}">
-        {% for category, message in get_flashed_messages(with_categories=true) %}
-          <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
-        {% endfor %}
-        {% block content %}{% endblock %}
-      </main>
-
-      <footer class="colophon">
-        <p>D.S. Morgan &middot; M.S. Mathematics</p>
-        <nav class="footer-links" aria-label="Contact and profiles">
-          <a href="mailto:drew@dsmorgan.com">Email</a>
-          <a href="https://github.com/dsmorgancodes">GitHub</a>
-          <a href="https://www.linkedin.com/in/drew-schaffner-00990b224/">LinkedIn</a>
-        </nav>
-      </footer>
     </div>
-  </body>
-</html>
+  </header>
+
+  <main id="main" class="wrap">
+    {% block flashes %}{{ flashes() }}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div class="foot-main">
+        <div class="foot-who">
+          <a class="foot-name" href="{{ url_for('pages.index') }}"><span class="site-mark" aria-hidden="true"></span>Drew Schaffner</a>
+          <p>Forward deployed engineer with a master’s in mathematics.</p>
+          <p><a href="mailto:{{ cv.email }}">{{ cv.email }}</a></p>
+        </div>
+        <nav class="foot-links" aria-label="Footer">
+          <div>
+            <p class="foot-label">This site</p>
+            <ul>
+              <li><a href="{{ url_for('pages.index', _anchor='work') }}">Work</a></li>
+              <li><a href="{{ config.MATHS_URL }}">Maths</a></li>
+              <li><a href="{{ url_for('pages.cv') }}">CV</a></li>
+              <li><a href="{{ url_for('pages.contact') }}">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="foot-label">Elsewhere</p>
+            <ul>
+              <li><a href="{{ cv.github }}">GitHub</a></li>
+              <li><a href="{{ cv.linkedin }}">LinkedIn</a></li>
+              <li><a href="https://nerdypros.com">NerdyPros</a></li>
+              <li><a href="https://tabmux.sh">tabmux</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <p class="foot-base"><span>{{ cv.location }} · {{ cv.availability }}</span><span>© Drew Schaffner</span></p>
+    </div>
+  </footer>
+
+  <div id="keybar" class="keybar" hidden>
+    <span class="keybar-mode">NORMAL</span><span class="keybar-file">{% block keybar_file %}index{% endblock %}</span><span data-keybar-pos></span><span class="keybar-hints">j k move · ↵ open · / search · esc</span>
+  </div>
+{% endblock %}

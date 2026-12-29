@@ -1,12 +1,15 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
-{% block title %}Request Received | Drew M. Schaffner{% endblock %}
-{% block running_head %}Curriculum Vitae{% endblock %}
+{% block title %}Request received | Drew Schaffner{% endblock %}
+{% block keybar_file %}cv{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cv.css') }}">
+{% endblock %}
 {% block content %}
-  <section aria-labelledby="page-heading">
-    {{ page_head("Thank you.") }}
-    <p class="prose">Your request has been received. I review each request personally
-      and will reply by email.</p>
-    <p class="prose"><a href="{{ url_for('pages.cv') }}">Return to the Curriculum Vitae</a></p>
-  </section>
+  <div class="cv cv-thanks">
+    <header class="cv-head">
+      <h1 id="page-heading">Thank you.</h1>
+      <p class="cv-lede">Your request has been received. I review each request personally and will reply by email.</p>
+    </header>
+    <p class="cv-back"><a href="{{ url_for('pages.cv') }}">Return to the CV</a></p>
+  </div>
 {% endblock %}

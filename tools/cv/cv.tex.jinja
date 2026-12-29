@@ -1,0 +1,184 @@
+%# cv.tex.jinja: Drew Schaffner's CV, typeset from app/content/cv.toml, and
+%# the one-page resumes cut from it (tools/cv/resumes.toml).
+%#
+%# build.py renders this with Jinja2, then pdfLaTeX sets it:
+%#   \VAR{expr}     prints a value from cv.toml, LaTeX-escaped automatically
+%#   %% statement   a Jinja statement (for, if, set) on a line of its own
+%#   %# comment     a note for whoever edits the template; left out of the .tex
+%# Read TOML keys with a dot (job.title), except names a Python dict already
+%# uses for a method (items, keys, values, get): those need ["..."].
+%#
+%# Laid out for people and for applicant tracking systems alike: one column,
+%# nothing beside the text, standard section headings in capitals, each role
+%# with its title and dates on one line and its employer on the next, month
+%# dates, and no ligatures, so the text extracts letter for letter. The type
+%# is TeX Gyre Heros, the Helvetica in the site's font stack; signal red marks
+%# only the bullets. "Updated" lives in the PDF's metadata, not on the page.
+%# The type size, margins and gaps come from build.py's layouts (`layout`):
+%# the CV's, and a tighter one that fits each resume on one page.
+% Generated from app/content/cv.toml by tools/cv/build.py: edit those instead.
+\DocumentMetadata{lang=en-US, pdfversion=1.7, pdfstandard=a-2u, tagging=on}
+\documentclass[\VAR{layout.size}]{article}
+
+\usepackage[letterpaper, top=\VAR{layout.top}, bottom=\VAR{layout.bottom}, hmargin=\VAR{layout.hmargin}, footskip=0.3in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand*\familydefault{\sfdefault}
+\usepackage[protrusion=true, expansion=true, tracking=true, final]{microtype}
+\DisableLigatures[f]{encoding = *, family = *}
+\usepackage{xcolor}
+\usepackage{ragged2e}
+\usepackage{needspace}
+\usepackage{hyperref}
+% Tagging would attach two CSS files (as HTML) for HTML conversion: PDF/A-2
+% forbids such attachments, and upload scanners distrust HTML inside a PDF.
+\tagpdfsetup{attach-css=false}
+
+% Real Unicode behind every glyph, so the text copies, searches and parses.
+\pdfgentounicode=1
+\input{glyphtounicode}
+
+% The site's palette (app/static/css/tokens.css).
+\definecolor{ink}{HTML}{141414}
+\definecolor{dim}{HTML}{4A4A4A}
+\definecolor{mute}{HTML}{6B6B6B}
+\definecolor{rule}{HTML}{CFCFCF}
+\definecolor{rubric}{HTML}{C93A12}
+
+\hypersetup{
+  pdftitle={\VAR{cv.name} — \VAR{layout.kind}},
+  pdfauthor={\VAR{cv.name}},
+  pdfsubject={\VAR{cv.headline}. Updated \VAR{updated}.},
+  pdfdisplaydoctitle=true,
+  hidelinks,
+}
+
+\setlength\parindent{0pt}
+\setlength\parskip{0pt}
+\linespread{\VAR{layout.spread}}
+\frenchspacing                       % one word space after a full stop
+\hyphenpenalty=10000                 % whole words only: easier to read and parse
+\exhyphenpenalty=10000               % and never break at a word's own hyphen
+\clubpenalty=10000 \widowpenalty=10000
+\hfuzz=1pt                           % font expansion may overshoot by a hair
+\emergencystretch=1.5em               % a looser line, never one past the margin
+
+% A centred dot between items. pdfTeX's automatic fake spaces (what lets a
+% program copy the text with its spaces) misplace the glyph that follows a
+% symbol from another font, so around the dot they are placed by hand.
+\newcommand\sep{\unskip\pdfinterwordspaceoff\nobreak\pdffakespace\hskip0.45em
+  \textperiodcentered\pdffakespace\hskip0.45em\pdfinterwordspaceon\ignorespaces}
+
+% A section: its name in capitals, tracked under 5 percent, over a hairline.
+\newcommand\cvsection[1]{%
+  \par\addvspace{\VAR{layout.section_gap}}\needspace{4\baselineskip}%
+  {\small\bfseries\color{ink}\textls[40]{\MakeUppercase{#1}}}\par\nobreak
+  \vspace{2pt}{\color{rule}\hrule height 0.4pt}\nobreak\vspace{5pt}}
+
+% A title on the left of a line and its dates on the right.
+\newcommand\entry[2]{\par{\bfseries #1}\hfill{\color{dim}#2}\par\nobreak}
+
+% A point under a role, hung behind a red bullet.
+\newcommand\point[1]{\par\vspace{\VAR{layout.point_gap}}\hangindent=1em\hangafter=1%
+  \makebox[1em][l]{\color{rubric}\textbullet}#1}
+
+\pagestyle{empty}
+
+\begin{document}
+\color{ink}
+\RaggedRight
+
+{\fontsize{20}{24}\selectfont\bfseries \VAR{cv.name}\par}
+\vspace{2pt}
+%% if layout.headline_is_title
+%# A resume's headline is the role it is for: in ink, a step larger.
+{\large \VAR{cv.headline}\par}
+%% else
+{\color{dim}\VAR{cv.headline}\par}
+%% endif
+\vspace{5pt}
+{\small\color{dim}%
+\VAR{cv.location}\sep \VAR{cv.availability}\sep
+\href{mailto:\VAR{cv.email|href}}{\VAR{cv.email}}\sep
+\href{\VAR{cv.website|href}}{\VAR{cv.website|link_text}}\par
+\href{\VAR{cv.linkedin|href}}{\VAR{cv.linkedin|link_text}}\sep
+\href{\VAR{cv.github|href}}{\VAR{cv.github|link_text}}\par}
+
+\cvsection{Summary}
+\VAR{cv.summary}\par
+
+%# Each role is whole on its own: title and dates, then the employer, then
+%# the points. Repeating the employer is what applicant tracking systems read
+%# reliably. \Needspace* (not \needspace, whose \penalty-100 plus
+%# \raggedbottom left page one a quarter blank) keeps a role's first lines
+%# together.
+\cvsection{Experience}
+%% for job in cv.experience
+%% if not loop.first
+\par\vspace{\BLOCK{if job.organization == loop.previtem.organization}\VAR{layout.role_gap}\BLOCK{else}\VAR{layout.employer_gap}\BLOCK{endif}}
+%% endif
+\Needspace*{4\baselineskip}%
+\entry{\VAR{job.title}}{\VAR{job.start|months(job.get("end", ""))}}
+{\color{dim}\VAR{job.organization}\BLOCK{if job.get("legal_name")} (\VAR{job.legal_name})\BLOCK{endif}\BLOCK{if job.get("place")}\sep \VAR{job.place}\BLOCK{endif}}\par\nobreak
+%% for point in job.bullets
+\point{\VAR{point}}
+%% endfor
+\par
+%% endfor
+
+%% if cv.get("projects")
+\cvsection{Projects}
+%% for project in cv.projects
+%% if not loop.first
+\par\vspace{4pt}
+%% endif
+%% if project.name == project.url|link_text
+%# A site named for its address: the name is the link.
+\href{\VAR{project.url|href}}{\bfseries \VAR{project.name}}\par\nobreak
+%% else
+{\bfseries \VAR{project.name}}\sep\href{\VAR{project.url|href}}{\VAR{project.url|link_text}}\par\nobreak
+%% endif
+\VAR{project.text}\par
+%% endfor
+%% endif
+
+\cvsection{Skills}
+%% for group in cv.skills
+\par\vspace{1pt}{\bfseries \VAR{group.label}:} \VAR{group.value}
+%% endfor
+\par
+
+\cvsection{Education}
+%% for degree in cv.education
+%% if not loop.first
+\par\vspace{3pt}
+%% endif
+%% if layout.compact
+%# The resumes: degree, school and note on one line.
+\entry{\VAR{degree.degree}, {\mdseries \VAR{degree.institution}\BLOCK{if degree.get("note")}{\color{dim}\sep \VAR{degree.note}}\BLOCK{endif}}}{\VAR{degree.end|month}}
+%% else
+\entry{\VAR{degree.degree}, {\mdseries \VAR{degree.institution}}}{\VAR{degree.end|month}}
+%% if degree.get("note")
+{\color{dim}\VAR{degree.note}}\par
+%% endif
+%% endif
+%% endfor
+
+%% if cv.get("volunteer")
+\cvsection{Volunteer experience}
+%% for role in cv.volunteer
+%% if not loop.first
+\par\vspace{3pt}
+%% endif
+%% if layout.compact
+\entry{\VAR{role.title}, {\mdseries \VAR{role.organization}}}{\VAR{role.start|months(role.get("end", ""))}}
+%% else
+\entry{\VAR{role.title}}{\VAR{role.start|months(role.get("end", ""))}}
+{\color{dim}\VAR{role.organization}}\par
+%% endif
+%% endfor
+%% endif
+
+%# How full the page is, for build.py to report (the log only, not the PDF).
+\par\typeout{CV-PAGE-FILL \the\pagetotal\space of \the\pagegoal}
+\end{document}

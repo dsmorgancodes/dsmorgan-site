@@ -1,0 +1,353 @@
+/*
+  The CV (/cv) and the page after a request (/cv/requested), loaded after
+  site.css. One column, read the way a recruiter reads a CV: the name, one
+  line on the work, where and how to reach me, then sections under the same
+  uppercase labels as the home page. Each employer heads its roles; titles
+  sit on the left of a line and places and dates on the right, in the small
+  mono labels of the home page's case studies. Every point is shown. The
+  request form uses the site's own form styles. Printing gives the CV alone.
+*/
+
+.cv {
+  --cv-label: 10em; /* the skills labels */
+  --cv-gap: 16px;
+}
+
+/* The head: name, one line on the work, where I am and how to reach me. */
+.cv-head {
+  padding: 56px 0 4px;
+}
+
+.cv-head h1 {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.cv-headline {
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 18px;
+  text-wrap: balance;
+}
+
+.cv-contact {
+  margin-top: 14px;
+  color: var(--dim);
+  font-size: 15px;
+  font-style: normal;
+}
+
+.cv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-back {
+  margin-top: 22px;
+}
+
+.cv-lede {
+  max-width: 34em;
+  margin-top: 14px;
+  color: var(--dim);
+  font-size: 18px;
+}
+
+/* A section: an uppercase label over a thin rule, as on the home page. */
+.cv-section,
+.cv-request {
+  margin-top: 40px;
+}
+
+.cv-section > h2,
+.cv-request > h2 {
+  margin-bottom: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cv-summary {
+  padding-top: 12px;
+}
+
+.cv-summary p + p {
+  margin-top: 10px;
+}
+
+/* A line: a name or title on the left, its place or dates on the right. */
+.cv-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 16px;
+}
+
+.cv-line > :first-child {
+  min-width: 0;
+}
+
+.cv-meta {
+  flex: none;
+  margin-left: auto;
+  color: var(--mute);
+  font: 500 12px/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cv-meta a {
+  color: var(--mute);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.cv-meta a:hover {
+  color: var(--accent);
+}
+
+/* An employer, the loudest line in its block, with each role beneath. */
+.cv-employer {
+  padding: 18px 0 14px;
+}
+
+.cv-employer + .cv-employer {
+  border-top: 1px solid var(--rule);
+}
+
+.cv-employer h3 {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.cv-role {
+  position: relative;
+  margin: 8px -12px 0;
+  padding: 0 12px;
+  scroll-margin: 28px 0;
+}
+
+.cv-role + .cv-role {
+  margin-top: 18px;
+}
+
+.cv-role h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* What each role involved: short lines with a red marker. */
+.cv-bullets {
+  margin-top: 6px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.cv-bullets li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.cv-bullets li + li {
+  margin-top: 4px;
+}
+
+.cv-bullets li::before {
+  content: "";
+  position: absolute;
+  top: 0.68em;
+  left: 2px;
+  width: 6px;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* A project: its name and address, then one paragraph. */
+.cv-project {
+  position: relative;
+  margin-inline: -12px;
+  padding: 14px 12px;
+}
+
+.cv-project + .cv-project {
+  border-top: 1px solid var(--rule);
+}
+
+.cv-project h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cv-desc {
+  margin-top: 4px;
+}
+
+.cv-note {
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+/* Skills: a label and a comma list. No column gap, so each rule runs unbroken. */
+.cv-rows {
+  display: grid;
+  grid-template-columns: calc(var(--cv-label) + var(--cv-gap)) minmax(0, 1fr);
+}
+
+.cv-rows dt,
+.cv-rows dd {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cv-rows dt {
+  padding-top: 10px;
+  padding-right: var(--cv-gap);
+  color: var(--mute);
+  font-size: 14.5px;
+}
+
+/* A skill never breaks inside its name: lines break between items. */
+.cv-skill {
+  white-space: nowrap;
+}
+
+.cv-rows dt:last-of-type,
+.cv-rows dd:last-of-type {
+  border-bottom: 0;
+}
+
+/* Education and volunteer experience: one line each, the date on the right. */
+.cv-list {
+  padding: 0;
+  list-style: none;
+}
+
+.cv-list li {
+  padding: 10px 0;
+}
+
+.cv-list li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.cv-title {
+  font-weight: 600;
+}
+
+/* An organization's name moves to the next line whole. */
+.cv-list .cv-org {
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .cv-list .cv-org {
+    white-space: normal;
+  }
+}
+
+/* The request form. */
+.request-form .intro {
+  max-width: 38em;
+  margin: 10px 0 20px;
+  color: var(--dim);
+}
+
+@media (max-width: 640px) {
+  .cv-head {
+    padding-top: 40px;
+  }
+
+  .cv-head h1 {
+    font-size: 26px;
+  }
+
+  .cv-headline {
+    font-size: 17px;
+  }
+
+  /* The four links two by two, so none is left alone on a line. */
+  .cv-links {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+
+  /* The place drops under the employer, the dates under the title. */
+  .cv-line {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 2px;
+  }
+
+  .cv-meta {
+    margin-left: 0;
+    white-space: normal;
+  }
+
+  .cv-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cv-rows dt {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .cv-rows dd {
+    padding-top: 2px;
+  }
+}
+
+@media print {
+  .masthead {
+    display: none;
+  }
+
+  .cv-head {
+    padding-top: 0;
+  }
+
+  .cv-head h1 {
+    font-size: 22pt;
+  }
+
+  .cv-section {
+    margin-top: 16pt;
+  }
+
+  .cv-section > h2,
+  .cv-line {
+    break-after: avoid;
+  }
+
+  .cv-bullets li,
+  .cv-rows dt,
+  .cv-rows dd,
+  .cv-list li {
+    break-inside: avoid;
+  }
+
+  .cv-role,
+  .cv-project {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .cv-note {
+    display: none;
+  }
+}

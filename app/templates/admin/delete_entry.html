@@ -1,12 +1,10 @@
-{% extends "base.html" %}
-{% block title %}Delete Entry | D.S. Morgan{% endblock %}
-{% block running_head %}Librarian&rsquo;s Desk{% endblock %}
-{% block main_class %}admin-page{% endblock %}
+{% extends "admin/base.html" %}
+{% block title %}Delete entry | Drew Schaffner{% endblock %}
 {% block content %}
   <h1>Delete entry?</h1>
   <p>This permanently removes <strong>{{ entry.title }}</strong> from the catalog.
     It does not delete the linked paper or repository.</p>
-  <form method="post">
+  <form method="post" class="toolbar confirm">
     {{ form.hidden_tag() }}
     {{ form.submit(class="danger") }}
     <a href="{{ url_for('admin.dashboard') }}">Cancel</a>

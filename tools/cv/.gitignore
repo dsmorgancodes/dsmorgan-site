@@ -1,0 +1,4 @@
+# latexmk working files (tools/cv/build.py)
+build/
+# the one-page resumes (build.py --resumes): sent to employers, never served
+out/

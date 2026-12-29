@@ -20,68 +20,67 @@ from app.models import CVRequest, PortfolioEntry
 pages = Blueprint("pages", __name__)
 
 
+SITE_NAME = "Drew Schaffner"
+
+
 @dataclass(frozen=True)
 class Page:
     endpoint: str
     title: str
     description: str
 
+    @property
+    def document_title(self):
+        if self.title == SITE_NAME:
+            return SITE_NAME
+        return f"{self.title} | {SITE_NAME}"
 
-# Reading order of the book. The contents, folios, and page turns follow it.
+
+# The public pages: titles, meta descriptions and the sitemap all come from here.
+# The home page's title is the site name alone.
 PAGES = (
     Page(
         "index",
-        "Index",
-        "Drew M. Schaffner, M.S. Mathematics: papers, projects, and graduate study "
-        "in mathematics, data science, and artificial intelligence.",
-    ),
-    Page(
-        "studies",
-        "Areas of Study",
-        "Graduate disciplines: artificial intelligence, group theory, data science, "
-        "linear algebra, real analysis, graph theory, and topology.",
+        SITE_NAME,
+        "Drew Schaffner builds software, data pipelines and integrations for "
+        "mortgage lenders, credit unions and local businesses, and is looking for "
+        "a role as a forward deployed engineer, full stack developer or data "
+        "scientist.",
     ),
     Page(
         "work",
-        "Selected Work",
-        "Papers, coursework, and projects by Drew M. Schaffner.",
+        "Research",
+        "Papers, projects and proofs by Drew Schaffner in statistics, data science "
+        "and mathematics.",
     ),
     Page(
         "cv",
-        "Curriculum Vitae",
-        "Education and positions of Drew M. Schaffner, with a form to request "
-        "the full CV.",
+        "CV",
+        "Drew Schaffner's CV: software and data systems for a mortgage lender "
+        "since 2021, in Python and SQL, with an M.S. in Mathematics.",
+    ),
+    Page(
+        "studies",
+        "Areas of study",
+        "The graduate mathematics behind Drew Schaffner's data science work: "
+        "algebra, analysis, topology, graph theory and machine learning.",
     ),
     Page(
         "contact",
-        "Correspondence",
-        "Contact Drew M. Schaffner by email or through professional profiles.",
+        "Contact",
+        "How to reach Drew Schaffner about forward deployed engineer and data "
+        "scientist roles: email, GitHub, LinkedIn, X and Link Hub.",
     ),
 )
 
 
 @pages.app_context_processor
-def book_context():
+def page_context():
     endpoint = request.endpoint or ""
-    position = next(
-        (i for i, page in enumerate(PAGES) if f"pages.{page.endpoint}" == endpoint),
-        None,
+    current = next(
+        (page for page in PAGES if f"pages.{page.endpoint}" == endpoint), None
     )
-    context = {
-        "book_pages": PAGES,
-        "current_page": None,
-        "folio": None,
-        "previous_page": None,
-        "next_page": None,
-    }
-    if position is not None:
-        context.update(
-            current_page=PAGES[position],
-            folio=position,
-            previous_page=PAGES[position - 1] if position > 0 else None,
-            next_page=PAGES[position + 1] if position + 1 < len(PAGES) else None,
-        )
-    return context
+    return {"current_page": current}
 
 
 @pages.get("/")

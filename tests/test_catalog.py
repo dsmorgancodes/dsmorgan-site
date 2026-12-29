@@ -1,12 +1,12 @@
 import re
 from datetime import date
-from xml.etree import ElementTree
 
 import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extension import db
 from app.models import PortfolioEntry
+from tests.markup import parse
 
 
 def token(response):
@@ -80,15 +80,18 @@ def test_catalog_lifecycle(client, app, entry_type):
     )
     work = client.get("/work").data
     assert b"A paper" in work
-    assert b"Version Control" in work
+    assert b'href="https://github.com/example/paper">Version control</a>' in work
     assert b'href="https://example.com/explorer">Open explorer</a>' in work
     assert (
         f'href="https://example.com/paper">Read the {entry_type}</a>'.encode() in work
     )
-    assert f"{entry_type.capitalize()}\n".encode() in work
+    assert (
+        f'<span class="kind">{entry_type.capitalize()}</span> · '
+        '<time datetime="2025-04-12">12 April 2025</time>'
+    ).encode() in work
     assert b"Open explorer" in client.get("/admin").data
     assert b'value="https://example.com/explorer"' in client.get(path).data
-    assert b'<p class="card-summary">A short abstract.</p>' in work
+    assert b'<p class="summary">A short abstract.</p>' in work
 
     csrf = token(client.get(path))
     assert (
@@ -185,40 +188,46 @@ def test_failed_write_is_reported(client, app, monkeypatch):
         assert db.session.execute(db.select(PortfolioEntry)).first() is None
 
 
-BOOK = ["/", "/studies", "/work", "/cv", "/contact"]
+PUBLIC_PAGES = ["/", "/work", "/cv", "/contact", "/studies"]
 
 
-def test_index_lists_contents_and_assets(client):
+def test_index_links_and_assets(client):
     response = client.get("/")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    for path in BOOK[1:]:
+    for path in ("/#work", "https://maths.dsmorgan.com", "/cv", "/contact"):
         assert f'href="{path}"' in html
-    assert 'href="#main-content"' in html
-    assert 'class="terminal-nav" aria-label="Main navigation"' in html
-    assert 'class="ribbon"' not in html
+    assert 'href="#main"' in html
+    assert 'class="site-nav" aria-label="Main navigation"' in html
     assert 'rel="canonical" href="https://dsmorgan.com/"' in html
     assert 'rel="icon" href="/static/favicon.svg?v=' in html
     assert "/admin" not in html
-    for sheet in ("tokens", "base", "components", "pages", "terminal"):
+    for sheet in ("tokens", "kit", "site"):
         assert f"/static/css/{sheet}.css" in html
         assert client.get(f"/static/css/{sheet}.css").status_code == 200
-    for asset in ("paper-grain.svg", "favicon.svg", "fonts/eb-garamond-LICENSE.txt"):
-        assert client.get(f"/static/{asset}").status_code == 200
+    assert client.get("/static/favicon.svg").status_code == 200
     assert client.get("/favicon.ico").status_code == 301
-    css = client.get("/static/css/base.css").get_data(as_text=True)
+    css = client.get("/static/css/site.css").get_data(as_text=True)
     assert "cursor: url(" not in css
-    assert "@view-transition" in css
+    # No web fonts and no animation: the system typeface, and pages simply load.
+    # Only the Currently building banners move (see test_design).
+    for gone in ("@font-face", "@view-transition"):
+        assert gone not in css
     for font_file in ("eb-garamond-latin", "eb-garamond-italic-latin"):
-        font = client.get(f"/static/fonts/{font_file}.woff2")
-        assert font.status_code == 200
-        assert font.data[:4] == b"wOF2"
+        assert client.get(f"/static/fonts/{font_file}.woff2").status_code == 404
 
 
-@pytest.mark.parametrize("position", range(len(BOOK)))
-def test_pages_have_current_navigation(client, position):
-    html = client.get(BOOK[position]).get_data(as_text=True)
-    assert f'<a href="{BOOK[position]}" aria-current="page">' in html
+@pytest.mark.parametrize(
+    "path, current",
+    [
+        ("/", '<a class="who" href="/" aria-current="page">'),
+        ("/cv", '<a href="/cv" aria-current="page">CV</a>'),
+        ("/contact", '<a href="/contact" aria-current="page">Contact</a>'),
+    ],
+)
+def test_pages_have_current_navigation(client, path, current):
+    html = client.get(path).get_data(as_text=True)
+    assert current in html
     assert html.count('aria-current="page"') == 1
     assert '<meta property="og:title"' in html
     assert 'class="folio"' not in html
@@ -227,7 +236,7 @@ def test_pages_have_current_navigation(client, position):
 
 def test_page_content(client):
     assert b"Topology" in client.get("/studies").data
-    assert b"Papers, projects, and proofs are coming soon." in client.get("/work").data
+    assert b"Papers, projects and proofs are coming soon." in client.get("/work").data
     assert b'href="mailto:drew@dsmorgan.com"' in client.get("/contact").data
     cv = client.get("/cv").get_data(as_text=True)
     assert "Northwest Missouri State University" in cv
@@ -235,10 +244,11 @@ def test_page_content(client):
     assert "challenges.cloudflare.com" not in cv
 
 
-def test_missing_page_uses_terminal_404(client):
+def test_missing_page_404(client):
     response = client.get("/no-such-volume")
     assert response.status_code == 404
-    assert b"404: Page not found" in response.data
+    assert b'<h1 id="page-heading">Page not found</h1>' in response.data
+    assert b"<title>Page not found | Drew Schaffner</title>" in response.data
     assert b'name="robots" content="noindex"' in response.data
 
 
@@ -291,15 +301,20 @@ def test_public_catalog_order_and_escaping(client, app):
     assert "<script>Latest work</script>" not in html
     assert "Hidden draft" not in html
     assert 'datetime="2025-01-01"' in html
-    icons = {}
-    for markup in html.split('<span class="catalog-type">')[1:]:
-        label = ElementTree.fromstring(
-            "<span>" + markup.split("</span>", 1)[0] + "</span>"
-        )
-        icon = label.find("svg")
-        assert icon.attrib["aria-hidden"] == "true"
-        assert icon.attrib["shape-rendering"] == "crispEdges"
-        kind = icon.tail.strip()
-        icons[kind] = icon.find("path").attrib["d"]
-    assert set(icons) == {"Paper", "Project", "Proof"}
-    assert len(set(icons.values())) == 3
+    # Each entry's first line gives its type, then its date when there is one.
+    # Undated entries come last, newest first.
+    entries = parse(html).find("ul", class_="research-list").find_all("li")
+    margins = [li.find("p", class_="m") for li in entries]
+    assert [m.find("span", class_="kind").text() for m in margins] == [
+        "Project",
+        "Paper",
+        "Proof",
+        "Paper",
+    ]
+    assert [m.find("time").text() if m.find("time") else None for m in margins] == [
+        "1 January 2025",
+        "1 January 2020",
+        None,
+        None,
+    ]
+    assert all("data-key-item" in li.attrs for li in entries)

@@ -1,22 +1,34 @@
 # D.S. Morgan portfolio
 
-Flask portfolio with a private admin catalog for papers, projects, and proofs.
-The public site reads like a short book. `/` is the index (title page and
-contents); the pages follow in order: `/studies`, `/work`, `/cv`, `/contact`.
-The order, titles, and meta descriptions live in `PAGES` in `app/pages.py`;
-the contents list, running head, folios, page-turn links, and footer page list
-all follow it. Papers and projects are managed through the admin and render as
-library catalog cards with an optional summary. Profile text lives in
-`app/templates/pages/`. The admin is intentionally not linked from public pages.
+Flask portfolio and CV with a private admin catalog for papers, projects, and
+proofs. The public pages are `/` (introduction, selected work, research and
+notes, a CV summary), `/work` (Research: the published catalog), `/cv` (the
+CV, its PDF, and a form for references or a tailored CV), `/contact`, and
+`/studies` (areas of study, linked from the CV). Titles, meta descriptions, and
+the sitemap come from `PAGES` in `app/pages.py`. Papers, projects, and proofs
+are managed through the admin and listed on the Research page with an optional
+summary. Profile text lives in `app/templates/pages/`. The admin is
+intentionally not linked from public pages.
 
-## CV requests
+## The CV
 
-The full CV is not downloadable. Visitors submit the form on `/cv` (name,
-email, organization, reason; role, phone, and message optional). Each request
-is saved to `cv_requests` and emailed to you through Resend with `Reply-To` set
-to the requester, so replying sends your CV directly. The requester receives no
-automatic copy. Requests appear on the admin dashboard, where you can mark them
-handled; requests whose email failed are flagged there.
+The CV: see tools/cv/README.md.
+
+It has one source, `app/content/cv.toml`. The `/cv` page, the CV rows and the
+"At a glance" card on the home page, and the downloadable PDF
+(`app/static/cv/drew-schaffner-cv.pdf`, linked as "Curriculum vitae (PDF)")
+are all built from it. The PDF is typeset with `uv run python
+tools/cv/build.py` after every edit; the tests fail if it is out of date.
+
+## References and tailored CVs
+
+The CV itself is public. Visitors who want references, or a version tailored
+to a particular role, use the form on `/cv` (name, email, organization,
+reason; role, phone, and message optional). Each request is saved to
+`cv_requests` and emailed to you through Resend with `Reply-To` set to the
+requester, so you answer by replying. The requester receives no automatic copy.
+Requests appear on the admin dashboard, where you can mark them handled;
+requests whose email failed are flagged there.
 
 Spam protection: Cloudflare Turnstile, a hidden honeypot field, and a limit of
 three requests per hour per visitor (stored as a salted hash, never a raw IP).
@@ -37,45 +49,68 @@ widget and check are skipped. Cloudflare's test keys
 
 ## Design system
 
-The research-terminal layout uses system monospace headings and navigation
-with system sans-serif body text, standard cursors, and Everforest Light and Dark.
-The tree button in the header toggles directly between the two themes using
-a keyboard-accessible button. The initial appearance is always Light;
-an explicit choice is saved in localStorage and applies across pages and tabs.
-If storage is unavailable the choice still works for the current page, with a
-console warning. Without JavaScript the site remains readable in Everforest Light.
-Old Rosé Pine preferences are ignored and fall back to Light.
-There are no shell prompts, filesystem-style navigation, typing animations,
-or simulated command input. The homepage leads with an introduction and links
-to work and contact, followed by a labeled Education panel with both degrees
-and a CV link. The Explore workbench groups Studies, Selected Work, and
-Collaboration into bordered panels. Degrees and study/work panels sit side by
-side on desktop and stack on mobile. Work uses editorial
-listings with type and date, rather than library cards and call numbers.
+The plain design: a white page, black text, one system sans-serif typeface (no
+web fonts), signal red (`#c93a12`) as the only colour, a 760px reading column,
+thin grey rules and small uppercase section labels. No background image and no
+animation. Dark mode follows the visitor's system setting
+(`prefers-color-scheme`); there is no switch and nothing is saved. Two
+`<meta name="theme-color">` tags (light `#ffffff`, dark `#121212`) keep the
+browser chrome in step. The running head is a small red dot, the name and the
+sections; the footer is the name and email. The favicon is the red dot on
+white, `app/static/favicon.svg`.
+
+The home page: the opening (name, role, what I build, what I'm looking for,
+the CV button and links), a row of four facts, "Selected work" as four case
+studies (each a Problem / Built / Result / Stack list; the HMDA study uses
+Question / Method / Finding / Stack), "Also", "Research and notes", and the CV
+in brief, a table rendered from `cv.toml`. The MCP case study has an inline
+SVG diagram drawn twice, across for wide screens and down for screens up to
+640px; `site.css` shows one and hides the other with `display: none`, so a
+screen reader reads it once.
+
+### The kit (shared with maths.dsmorgan.com)
+
+These files are mirrored byte for byte in the maths.dsmorgan.com repository.
+Do not edit them here alone: change both copies together.
+
+- `css/tokens.css` - the palette (light, dark and print) and the type stacks:
+  `--page`, `--fg`, `--dim`, `--mute`, `--rule`, `--rule-strong`, `--accent`,
+  `--tint`, `--hl`, `--font-sans`, `--font-mono`, `--measure` and the rest.
+- `css/kit.css` - the red dot before the name (`.site-mark`) and the keyboard
+  bar.
+- `js/keys.js` - a Neovim-style keyboard layer: `j`/`k` move, Enter opens,
+  `/` searches where a page has a search field, Esc hides the bar.
+
+Markup contract: `data-key-item` on everything `j`/`k` should visit (the case
+studies, Also and research entries on `/`, the entries on `/work`, the roles
+on `/cv`), and the `#keybar` status line in `base.html`.
+
+### Site styles and templates
 
 CSS is loaded in this order:
 
-- `css/tokens.css` - fonts, colors, type scale, spacing. Retheme here only.
-- `css/base.css` - desk, page sheet, base typography, mobile and print rules.
-- `css/components.css` - ribbon, running head, contents, ornaments, catalog
-  cards, ledger, buttons, and forms.
-- `css/pages.css` - title page, 404, and admin layouts.
-- `css/terminal.css` - active terminal palette, typography, layout overrides,
-  responsive navigation, and theme picker. Edit the active theme here.
+- `css/tokens.css` and `css/kit.css` - the shared kit above.
+- `css/site.css` - everything else: the page, running head and footer,
+  sections and rows, the home page, inner pages and the Research catalogue,
+  forms, the admin, narrow screens and print.
+- `css/cv.css` - the CV page and the request-received page, loaded last.
+  The CV reads like the printed PDF, and printing it gives the CV alone.
 
-`js/theme.js` applies the theme before styles load to avoid a flash, and handles
-preference persistence. It is self-hosted and works with the existing CSP.
-Palette values derive from https://github.com/sainnhe/everforest with contrast
-adjustments for secondary text and light accents. Turnstile follows the system
-theme independently and uses its flexible-width widget.
+Templates: `layout.html` is the shared document; `base.html` adds the running
+head, the footer and the keyboard bar for public pages; `admin/base.html` is
+the admin, with the same type and colours but no keyboard layer. `macros.html`
+holds inner page heads, flash messages, and form fields (errors tied to their
+field with `aria-describedby`).
 
-To add a page, add a `Page` to `PAGES`, a route in `app/pages.py`, and a
-template that uses the `page_head` macro from `macros.html`. Supporting
-browsers cross-fade between pages (disabled for reduced motion). Navigation
-wraps on small screens; the content remains a single readable column.
-Legacy book-style components remain in the base styles, with their appearance
-overridden by the terminal layer. The favicon is an SVG
-monogram at `app/static/favicon.svg`.
+The Content Security Policy allows scripts and styles from the site itself
+only, so templates must never contain inline `<script>` bodies, `<style>`
+blocks or `style=` attributes (the tests check every page); inline SVG is
+styled with classes from `site.css`. The Turnstile widget on `/cv` is always
+drawn light.
+
+To add a page, add a `Page` to `PAGES` and a route in `app/pages.py`, and a
+template that extends `base.html`, opens with the `page_head` macro and puts
+its matter in `<section class="sec">` blocks.
 
 ## Local development
 
@@ -92,12 +127,23 @@ an untracked `.env` file. Never commit credentials. The Flask CLI loads `.env`;
 other production entry points must receive environment variables from hosting.
 The debug server is for local development only.
 
+To preview without Neon, skip `.env` and use a throwaway SQLite file (PostgreSQL
+URLs always use psycopg 3; any other URL is used as given):
+
+```sh
+export FLASK_SKIP_DOTENV=1 FLASK_SECRET_KEY=local-dev \
+  DATABASE_URL=sqlite:////tmp/dsmorgan-preview.db
+uv run flask --app app db upgrade
+uv run flask --app app run --port 5101
+```
+
 ## Publishing
 
 Sign in at `/admin/login`. The dashboard lists published entries and drafts.
 Use **Add entry** or **Edit** to manage title, type, original written date,
 public link, optional Version Control URL, and publication status.
-Only published entries appear on the homepage. Links must use HTTP or HTTPS.
+Only published entries appear on the Research page (`/work`). Links must use
+HTTP or HTTPS.
 An unknown written date may be left blank.
 
 Delete opens a confirmation page. Its POST action removes only the catalog

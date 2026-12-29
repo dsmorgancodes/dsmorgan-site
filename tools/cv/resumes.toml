@@ -1,0 +1,217 @@
+# The one-page resumes, cut from the CV (app/content/cv.toml). Each gives only
+# what changes with the role: the headline, the summary, the bullets under
+# each job (keyed by its title in cv.toml), the projects and the skills. The
+# contact line, titles, employers, dates, education and volunteer role come
+# from cv.toml. Write plain text: no HTML, no LaTeX. Then typeset them:
+#     uv run python tools/cv/build.py --resumes
+# into tools/cv/out/ (ignored by git; see tools/cv/README.md).
+
+[[resume]]
+headline = "Forward Deployed Engineer"
+summary = """\
+I build software and move data for mortgage and financial firms: loan and \
+CRM migrations, a partner API, and an MCP server that keeps borrower data \
+from AI agents. Python and SQL daily; M.S. in Mathematics."""
+
+[resume.bullets]
+"Data and Systems Analyst" = [
+  "Built an MCP server that tells AI agents a loan file's open conditions, returning only condition IDs and definitions, never borrower data.",
+  "Extended the server with a small scikit-learn neural network that picks likely conditions within the loan program's rules, so an FHA loan never gets a conventional condition.",
+  "Shipped a Flask API behind Cloudflare for partners to load loan data into the company's database, with token authentication, rate limiting and an IP allowlist.",
+  "Built all the backend and data systems, and the loan officers' pipeline app, in the team's move of the client management system from .NET to Flask and HTMX.",
+  "Wrote a Python tool that turns MISMO 3.4 loan files into Illinois Anti-Predatory Lending Database reports.",
+  "Designed and run the company's PostgreSQL database, and set up CI/CD for every service the company runs itself.",
+]
+"Associate Data Analyst" = [
+  "Built the API that moved loan data off Calyx Point, which ran on a local Windows server nearly ten years old.",
+  "Wrote a regression model that predicts when past clients are likely to refinance, and gave loan officers lists of likely refinance candidates based on estimated equity, rate and term.",
+]
+"Owner and Forward Deployed Engineer" = [
+  "Set up LendingPad for mortgage brokerages leaving Calyx Point, Arive, BytePro and Encompass, translating CSV exports into MISMO 3.4 URLA XML and keeping nearly 100% of the readable data.",
+  "Remapped client data between CRMs, including Redtail, HubSpot, Salesforce, Wealthbox and Shape, for mortgage brokerages, credit unions and financial planners.",
+  "Rebuilt and maintain CoreGroup (coregroup.app), a client's TypeScript app with 200+ monthly active users: group admins, magic-link sign-in, and Stripe billing with a database constraint against double charges.",
+  "Audited file access in LendingPad, Dropbox and Box for mortgage brokers, checking who opened which files and whether any client data had left, and turned on access logging.",
+]
+
+[[resume.projects]]
+name = "tabmux"
+url = "https://tabmux.sh"
+text = "A Swift Mac app that replaces Command-Tab with numbered window slots and even splits; 14-day trial, Stripe licensing."
+
+[[resume.skills]]
+label = "Programming"
+value = "Python, SQL, TypeScript, JavaScript, Swift"
+
+[[resume.skills]]
+label = "Web and AI tools"
+value = "Flask, HTMX, MCP servers, Claude Code, Stripe, Dropbox API, Google Apps Script"
+
+[[resume.skills]]
+label = "Mortgage systems"
+value = "LendingPad, Encompass, Arive, MeridianLink, Calyx Point, BytePro, MISMO 3.4"
+
+[[resume.skills]]
+label = "Cloud and CI/CD"
+value = "Google Cloud (Cloud Run), AWS, Cloudflare (Turnstile), Docker, GitHub Actions"
+
+[[resume.skills]]
+label = "Databases and data"
+value = "PostgreSQL (Neon), MySQL (PlanetScale), pandas, scikit-learn, Metabase, Apache Superset"
+
+[[resume]]
+headline = "Software Engineer"
+summary = """\
+I build backend services, APIs and databases, mostly in Python and SQL. \
+Since 2021 that has meant a mortgage lender's partner API, PostgreSQL \
+database and MCP server, the backend of its move from .NET to Flask, and a \
+client's TypeScript app. M.S. in Mathematics."""
+
+[resume.bullets]
+"Data and Systems Analyst" = [
+  "Built all of the backend and data systems in the team migration of the client management system from .NET to Flask and HTMX on Google Cloud Run.",
+  "Wrote a Flask API for partners to load loan data into the company's database, with token authentication, rate limiting, an IP allowlist and Cloudflare DDoS protection.",
+  "Designed and run the company's PostgreSQL database, including its backups, access control and security.",
+  "Set up CI/CD for every service the company runs itself, including the client management system, email and Vaultwarden.",
+  "Created an MCP server that tells AI agents a loan file's open conditions, returning only condition IDs and definitions, never borrower data.",
+  "Added a small scikit-learn neural network to the MCP server that picks likely conditions within the loan program's rules, so an FHA loan never gets a conventional condition.",
+]
+"Associate Data Analyst" = [
+  "Built the API that moved loan data off Calyx Point, which ran on a local Windows server nearly ten years old.",
+  "Wrote a regression model that predicts when past clients are likely to refinance, and gave loan officers lists of likely refinance candidates based on estimated equity, rate and term.",
+]
+"Owner and Forward Deployed Engineer" = [
+  "Rebuilt and maintain CoreGroup (coregroup.app), a client's React and TypeScript app with 200+ monthly active users: group admins, magic-link sign-in, and Stripe billing with a database constraint against double charges.",
+  "Configured CI/CD pipelines that deploy on merge to main, with unit tests and security checks on signed-in pages.",
+  "Moved mortgage brokerages onto LendingPad from Calyx Point, Arive, BytePro and Encompass, translating CSV exports into MISMO 3.4 URLA XML and keeping nearly 100% of the readable data.",
+  "Built client databases on Google Cloud and AWS, and websites and business apps for small businesses.",
+]
+
+[[resume.projects]]
+name = "tabmux"
+url = "https://tabmux.sh"
+text = "A Swift Mac app that replaces Command-Tab with numbered window slots and even splits; 14-day trial, Stripe licensing."
+
+[[resume.skills]]
+label = "Programming"
+value = "Python, SQL, TypeScript, JavaScript, Swift"
+
+[[resume.skills]]
+label = "Web and APIs"
+value = "Flask, HTMX, React, Stripe, Dropbox API, Postman"
+
+[[resume.skills]]
+label = "Databases"
+value = "PostgreSQL (Neon), MySQL (PlanetScale), DuckDB"
+
+[[resume.skills]]
+label = "Cloud and CI/CD"
+value = "Google Cloud (Cloud Run), AWS, Cloudflare (Turnstile), Docker, GitHub Actions"
+
+[[resume.skills]]
+label = "AI and data"
+value = "MCP servers, Claude Code, scikit-learn, pandas"
+
+[[resume]]
+headline = "Full Stack Developer"
+summary = """\
+I build web apps from the database to the browser: Flask and HTMX screens, \
+APIs, PostgreSQL and CI/CD for a mortgage lender, and a React and TypeScript \
+app for a client. Python and SQL every day; M.S. in Mathematics."""
+
+[resume.bullets]
+"Data and Systems Analyst" = [
+  "Built all of the backend and data systems in the team migration of the client management system from .NET to Flask and HTMX on Google Cloud Run.",
+  "Created the HTMX app loan officers use to manage their mortgage pipeline, and some of the other key screens.",
+  "Wrote a Flask API behind Cloudflare for partners to load loan data into the company's database, with token authentication, rate limiting and an IP allowlist.",
+  "Designed and run the company's PostgreSQL database, including its backups, access control and security.",
+  "Developed an MCP server that tells AI agents which conditions remain open on a loan file, returning only condition IDs and definitions, never borrower data.",
+  "Connected the Dropbox API so borrowers can send documents securely.",
+]
+"Associate Data Analyst" = [
+  "Built the API that moved loan data off Calyx Point, which ran on a local Windows server nearly ten years old.",
+  "Wrote a regression model that predicts when past clients are likely to refinance, and gave loan officers lists of likely refinance candidates based on estimated equity, rate and term.",
+]
+"Owner and Forward Deployed Engineer" = [
+  "Rebuilt and maintain CoreGroup (coregroup.app), a client's React and TypeScript app with 200+ monthly active users: group admins, magic-link sign-in, and Stripe billing with a database constraint against double charges.",
+  "Built websites and business apps for small businesses, and client databases on Google Cloud and AWS.",
+  "Automated deploys on merge to main, with CI/CD that runs unit tests and security checks on signed-in pages.",
+  "Moved mortgage brokerages onto LendingPad from Calyx Point, Arive, BytePro and Encompass, translating CSV exports into MISMO 3.4 URLA XML and keeping nearly 100% of the readable data.",
+]
+
+[[resume.projects]]
+name = "tabmux"
+url = "https://tabmux.sh"
+text = "A Swift Mac app that replaces Command-Tab with numbered window slots and even splits; 14-day trial, Stripe licensing."
+
+[[resume.skills]]
+label = "Programming"
+value = "Python, TypeScript, JavaScript, SQL, Swift"
+
+[[resume.skills]]
+label = "Web and APIs"
+value = "Flask, HTMX, React, Stripe, Dropbox API, Postman"
+
+[[resume.skills]]
+label = "Databases"
+value = "PostgreSQL (Neon), MySQL (PlanetScale), DuckDB"
+
+[[resume.skills]]
+label = "Cloud and CI/CD"
+value = "Google Cloud (Cloud Run), AWS, Cloudflare (Turnstile), Docker, GitHub Actions"
+
+[[resume.skills]]
+label = "AI tools"
+value = "MCP servers, Claude Code"
+
+[[resume]]
+headline = "Data Scientist"
+summary = """\
+For a mortgage lender I have built a refinance regression model, a small \
+scikit-learn neural network that predicts likely loan conditions within \
+program rules, and the PostgreSQL database and dashboards. For my own \
+clients, I move loan and CRM data between platforms. Python and SQL daily; \
+M.S. in Mathematics, GPA 4.00."""
+
+[resume.bullets]
+"Data and Systems Analyst" = [
+  "Built a small scikit-learn neural network that predicts a loan's likely conditions within its program's rules, so an FHA loan never gets a conventional condition.",
+  "Developed the MCP server the model runs in, which tells AI agents a loan file's open conditions, returning only condition IDs and definitions, never borrower data.",
+  "Created Metabase dashboards for leadership, and am moving them to Apache Superset.",
+  "Designed and run the company's PostgreSQL database, including its backups, access control and security.",
+  "Wrote a Python tool that turns MISMO 3.4 loan files into Illinois Anti-Predatory Lending Database reports.",
+  "Implemented a Flask API that partners use to load loan data into the company's database, with token authentication, rate limiting and an IP allowlist.",
+]
+"Associate Data Analyst" = [
+  "Wrote a regression model that predicts when past clients are likely to refinance, and gave loan officers lists of likely refinance candidates based on estimated equity, rate and term.",
+  "Built the API that moved loan data off Calyx Point, which ran on a local Windows server nearly ten years old.",
+]
+"Owner and Forward Deployed Engineer" = [
+  "Translated mortgage brokerages' CSV exports from Calyx Point, Arive, BytePro and Encompass into MISMO 3.4 URLA XML for LendingPad, keeping nearly 100% of the readable data.",
+  "Analyzed LendingPad, Dropbox and Box access logs for mortgage brokers to see who opened which files and whether any client data had left the company.",
+  "Remapped client data between CRMs, including Redtail, HubSpot, Salesforce, Wealthbox and Shape, for credit unions, mortgage brokerages and financial planners.",
+]
+
+[[resume.projects]]
+name = "maths.dsmorgan.com"
+url = "https://maths.dsmorgan.com"
+text = "Course notes and short proofs in analytic geometry, classical mechanics, complex analysis and foundations, written in LaTeX and published as a static Flask site."
+
+[[resume.skills]]
+label = "Programming"
+value = "Python, SQL, TypeScript, JavaScript"
+
+[[resume.skills]]
+label = "Statistics and machine learning"
+value = "regression, neural networks, scikit-learn, statsmodels, pandas"
+
+[[resume.skills]]
+label = "Databases and dashboards"
+value = "PostgreSQL (Neon), MySQL (PlanetScale), DuckDB, Metabase, Apache Superset"
+
+[[resume.skills]]
+label = "Cloud and tools"
+value = "Google Cloud (Cloud Run), AWS, Docker, GitHub Actions, Flask, MCP servers, Claude Code"
+
+[[resume.skills]]
+label = "Mortgage data and systems"
+value = "MISMO 3.4, Encompass, LendingPad, Arive, MeridianLink, Calyx Point, BytePro"
